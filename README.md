@@ -211,3 +211,7 @@ How to run the checks and tests is in [AGENTS.md](AGENTS.md#verifying).
 - `.prettierignore` leaves the owner's design records and agent docs unformatted, and skips
   `.claude/settings.local.json` and, with `eslint.config.js`, `.claude/worktrees/`, which are
   untracked and local to one machine. Review this if anything in them comes to be tracked.
+
+## Shared project hygiene
+
+Codex and Claude Code share the [review policy](.hygiene/config.json). Only the registered clone runs automatic reviews. Keep one publishing clone per repository. After five qualifying closures, the next startup or resume can launch an audit. Use the shared project-hygiene runner with `status` to inspect pending work.

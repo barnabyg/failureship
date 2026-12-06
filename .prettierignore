@@ -1,4 +1,4 @@
-# Local to one machine and untracked. .claude/hygiene.json is tracked, and stays in.
+# Machine-local Claude settings and worktrees.
 .claude/settings.local.json
 .claude/worktrees/
 
