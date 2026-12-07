@@ -6,7 +6,7 @@ it prints. Each row starts in month 1 and plays plainly unless it says otherwise
 from the top with the report or what costs nothing, go to each month's meeting and say the first
 thing, and press Continue on the official story. A month takes three or four minutes to read.
 
-For a short route to promotion and demotion, see [Ride the lift](lift.md).
+For both promotions, a demotion and the sharing decision, see the [Phase 6 playtest](lift.md).
 
 ## What the balance pass found
 
