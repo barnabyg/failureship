@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { gameContent, panelText } from "../content";
+import { floorNumber, gameContent, panelText } from "../content";
 import {
   floorOf,
   parseSeed,
@@ -200,6 +200,7 @@ export function App() {
   return (
     <main className="game">
       <TowerStage
+        floor={floorNumber(ride?.from ?? view.job.id)}
         rooms={floorOf(gameContent, ride?.from ?? view.job.id).rooms}
         hotspots={view.hotspots}
         legal={view.choices}

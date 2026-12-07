@@ -1,3 +1,4 @@
+import { expectFinish } from "./landing";
 import { expect, test } from "@playwright/test";
 import { finishMonth, freshRun, playUntil, readAnyResult } from "./play";
 
@@ -66,13 +67,32 @@ test("a big mistake on Floor 2 demotes you, and the lift takes you down", async 
   await expect(page.getByTestId("lift-ride-floors")).toContainText(
     /Floor 1\.$/,
   );
+  await expect(page.getByTestId("lift-display")).toContainText(
+    "1 · Junior employee",
+  );
+  await expect(page.getByTestId("lift-step-out")).toBeEnabled({
+    timeout: 15000,
+  });
+  await expectFinish(page.getByTestId("lift-ride"), "grey");
   await page.getByTestId("lift-step-out").click();
+  await expect(page.getByTestId("room-sign-lift")).toBeVisible();
+  await expectFinish(page.getByTestId("stage"), "grey");
 
   await expect(page.getByTestId("job-title")).toHaveText("Junior employee");
   await expect(page.getByTestId("month")).toContainText("10 of 18");
   await expect(page.getByTestId("final-warning")).toBeVisible();
   await expect(page.getByTestId("room-sign-lift")).toContainText("Floor 2");
   await expect(page.getByTestId("room-sign-lift-2")).toHaveCount(0);
+
+  // The table must already respond before another choice refreshes the floor.
+  const label = await page
+    .getByTestId("hotspot-meeting-speak-up")
+    .boundingBox();
+  if (!label) throw Error("Missing meeting label.");
+  const x = label.x + label.width / 2;
+  const y = label.y + label.height + 58;
+  await page.mouse.move(x, y);
+  await expect(page.locator(".stage canvas")).toHaveCSS("cursor", "pointer");
 
   await page.getByTestId("open-org-chart").click();
   const chart = page.getByTestId("org-chart");
@@ -81,8 +101,7 @@ test("a big mistake on Floor 2 demotes you, and the lift takes you down", async 
   await page.getByTestId("close-org-chart").click();
 
   // Floor 1 picks up where it was left: its eighth month's meeting.
-  await playUntil(page, "hotspot-meeting-speak-up");
-  await page.getByTestId("hotspot-meeting-speak-up").click();
+  await page.mouse.click(x, y);
   await expect(page.getByTestId("panel-scene")).toContainText(
     "Speak Up Listening Session",
   );

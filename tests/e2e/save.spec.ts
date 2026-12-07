@@ -116,3 +116,33 @@ for (const { what, broken } of [
     await expect(page.getByTestId("seed")).toHaveText("8");
   });
 }
+
+// This pair of stock deals differs only in room finishes. When the deal next
+// changes incompatibly, retire this example along with the exception in readSave.
+test("a run from before the tower refit resumes and saves with the new finish", async ({
+  page,
+}) => {
+  await page.goto("/?seed=2&month=3");
+  await expect(page.getByTestId("month")).toContainText("3 of 18");
+  await page.evaluate(() => {
+    const key = "failureship.run";
+    const saved = JSON.parse(localStorage.getItem(key) ?? "null") as {
+      content: string;
+    };
+    saved.content = "bf91675a";
+    localStorage.setItem(key, JSON.stringify(saved));
+  });
+  await page.goto("/");
+  await expect(page.getByTestId("month")).toContainText("3 of 18");
+  await expect(page.getByTestId("seed")).toHaveText("2");
+  await answerAnyNotification(page);
+  const fingerprint = await page.evaluate(
+    () =>
+      (
+        JSON.parse(localStorage.getItem("failureship.run") ?? "null") as {
+          content: string;
+        }
+      ).content,
+  );
+  expect(fingerprint).toBe("2fc6713d");
+});

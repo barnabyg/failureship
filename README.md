@@ -5,10 +5,34 @@ design is in [failureship-grill-outcome.md](failureship-grill-outcome.md).
 
 ![Floor 1 in month 1: the office floor with its places to spend actions, the inbox and the header](docs/screenshot.png)
 
-Phase 5, ready to steer: eighteen months from a furnished Floor 1 to the top of a blocked-out
+Phase 6 covers eighteen months from the records office on Floor 1 to the private club on
 Floor 3, with kinds of boss, the Monthly Status Report, Demands, Budgets, every family of Moves,
 Threads, hidden risks, news that travels, Company Events, your word and Deals, Believers who change,
 Gauges, reviews, Rivals, Grand Plans and more than one route up. You can be fired, or win, sort of.
+
+## Phase 6 tower studies
+
+Compare three possible looks across all three floors. From the repository root in PowerShell,
+open the [offline gallery](docs/tower/index.html) in your browser. No installation is needed.
+
+```powershell
+Invoke-Item ./docs/tower/index.html
+```
+
+Read each row from left to right and open a still to check the controls at full size.
+For [#170](https://github.com/barnabyg/failureship/issues/170), the owner chose **A, the members’ club**,
+as shown, without changes or elements from the other studies. The progression from the
+[records office](docs/tower/club-1.png) through the [partners’ suite](docs/tower/club-2.png)
+to the [private club](docs/tower/club-3.png) makes promotion visible while the action labels
+stay in place. Compare the references with the playable [Floor 1](docs/screenshot.png),
+[Floor 2](docs/tower/play-2.png) and [Floor 3](docs/tower/play-3.png).
+See [Ride the lift](docs/lift.md) to try the changes in play.
+
+To regenerate the stills with dependencies and Playwright Chromium installed, use Node 22.6+
+and run `node --experimental-strip-types scripts/capture-tower.mjs` from the repository root.
+The script plays seed 2 to each role, keeps the game's controls and swaps in a study for the
+tower canvas. Upper floors reuse equivalent Floor 1 furniture as stand-ins. The studies do
+not simulate hover, play or lift travel. Add `--playable` to capture the actual game instead.
 
 ## Play
 
@@ -110,7 +134,8 @@ down the lift, under whoever takes your seat. A few fire you outright, and say s
 
 The **Run** menu at the top right holds **New run** and **Restart from seed**, and leaving a run asks first. A
 friend on your seed gets your deal. Each step is saved in your browser, hidden truth and all, so a
-reload carries on, and a change to `content/` or the game offers a new run.
+reload carries on. Incompatible content or rules offer a new run. The Phase 6 refit keeps
+runs from the preceding unmodified game and updates their content stamp on the next save.
 
 ## Change the game
 
@@ -188,7 +213,8 @@ How to run the checks and tests is in [AGENTS.md](AGENTS.md#verifying).
   `floor-checks.ts`, `review-checks.ts`, `rival-checks.ts`, `plan-checks.ts`, `vacancy-checks.ts`
   and `scene-checks.ts` for floors, reviews, Rivals, Grand Plans, seats and each Scene's word
   budget.
-- `src/tower/` draws the floor the view names, and holds no rules.
+- `src/tower/` draws the floor the view names, and holds no rules. Each landing has its
+  own light, scenery and painted surfaces. The lift uses those same landings.
 - `src/ui/` holds the React panels over the tower: `App.tsx` wires them to the run, and rides the
   lift when the floor changes, and `TowerStage.tsx` the tower's hotspots. `panels.tsx` picks each
   step's panel, the larger being `ScenePanel.tsx`, `FindOutPanel.tsx` and `ResultsPanel.tsx`.

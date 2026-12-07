@@ -1,158 +1,121 @@
-import {
-  box,
-  cylinder,
-  deskParts,
-  moved,
-  pottedPlant,
-  type Part,
-} from "./fittings";
+import { box, cylinder, pottedPlant, type Part } from "./fittings";
 
-const SLAB = "#2f3230";
-const TILE = "#62665d";
-const TILE_WORN = "#5b5f57";
-const WALL = "#6a7076";
-const SIDE_WALL = "#5d6369";
-const SKIRTING = "#3c4044";
-const METAL = "#7d8388";
-const DARK_METAL = "#44494d";
-const PAPER = "#ece9df";
-const STAIN = "#4a4b42";
-const TUBE = "#f2f4ea";
-const TUBE_GLOW = "#c9cdbd";
-
-const TILE_SIZE = 2;
-const GAP = 0.03;
-
-/** Worn carpet tiles over a concrete slab, with a history you can see. */
-function carpet(width: number, depth: number): Part[] {
-  const parts: Part[] = [box([width, 0.28, depth], [0, -0.3, 0], SLAB)];
-  for (let i = 0; i < width / TILE_SIZE; i += 1) {
-    for (let j = 0; j < depth / TILE_SIZE; j += 1) {
-      parts.push(
-        box(
-          [TILE_SIZE - GAP, 0.02, TILE_SIZE - GAP],
-          [
-            -width / 2 + TILE_SIZE * (i + 0.5),
-            -0.02,
-            -depth / 2 + TILE_SIZE * (j + 0.5),
-          ],
-          (i + j) % 2 === 0 ? TILE : TILE_WORN,
-        ),
-      );
-    }
-  }
-  const stains: readonly (readonly [number, number, number])[] = [
-    [1.1, 0.8, 0.9],
-    [0.6, -3, 0.4],
-    [0.9, 3.8, 0.6],
-    [0.45, 1.9, 1.1],
-    [0.7, -6.6, 3.2],
-    [0.5, 4.9, 3.4],
-  ];
-  for (const [size, x, z] of stains) {
-    parts.push(cylinder(size, 0.004, [x, 0, z], STAIN));
-  }
-  return parts;
+const records = {
+  wall: "#b8b7a2",
+  floor: "#818b76",
+  wood: "#768281",
+  trim: "#dee9d9",
+  seat: "#667e72",
+  sun: "#e5fff8",
+};
+const partners = {
+  wall: "#884729",
+  floor: "#c5824c",
+  wood: "#794029",
+  trim: "#ffe0a0",
+  seat: "#aa542a",
+  sun: "#ffd3a5",
+};
+const club = {
+  wall: "#163937",
+  floor: "#59342b",
+  wood: "#401f18",
+  trim: "#efb64d",
+  seat: "#982a34",
+  sun: "#ffb678",
+};
+export function palette(floor: number) {
+  return floor === 1 ? records : floor === 2 ? partners : club;
 }
+export const lampPositions = [-6.1, -2.7, 2.7, 6.1];
+export const wallHeight = 4.4;
 
-function shell(width: number, depth: number, height: number): Part[] {
-  const backZ = -depth / 2;
-  const parts: Part[] = [
-    box([width, height, 0.2], [0, 0, backZ], WALL),
-    box([width, 0.16, 0.04], [0, 0, backZ + 0.12], SKIRTING),
-    box([0.2, height, depth], [-width / 2, 0, 0], SIDE_WALL),
-    box([0.2, height, depth], [width / 2, 0, 0], SIDE_WALL),
-  ];
-  for (const x of [-6.2, -3.2, 3.2, 6.2]) {
-    parts.push(
-      box([2.2, 2.1, 0.03], [x, 1.5, backZ + 0.11], "#3f4449"),
-      box([2.06, 1.96, 0.02], [x, 1.57, backZ + 0.13], "#b6c7cf", {
-        glow: "#4d5e66",
-      }),
-      box([0.06, 1.96, 0.03], [x, 1.57, backZ + 0.14], "#3f4449"),
-      box([2.3, 0.05, 0.12], [x, 1.46, backZ + 0.16], SKIRTING),
-    );
-  }
-  return parts;
-}
-
-/** Filing nobody has opened since the last restructure. */
-function filingCabinets(x: number, z: number): Part[] {
-  return [0, 1, 2].flatMap((i) => {
-    const across = x + i * 0.62;
+function lighting(floor: number, x: number): Part[] {
+  const { wood, trim } = palette(floor);
+  const glow = { glow: trim };
+  if (floor === 1)
     return [
-      box([0.58, 1.32, 0.56], [across, 0, z], i === 1 ? "#6f7a72" : "#7a7f77"),
-      ...[0.28, 0.72, 1.1].map((y) =>
-        box([0.2, 0.03, 0.03], [across, y, z + 0.29], METAL),
-      ),
-      ...[0.44, 0.88].map((y) =>
-        box([0.54, 0.012, 0.01], [across, y, z + 0.285], DARK_METAL),
+      box([1.95, 0.09, 0.24], [x, 3.96, -1], wood),
+      box([1.91, 0.06, 0.23], [x, 3.92, -0.98], trim, glow),
+    ];
+  const cluster = floor >= 3;
+  return (cluster ? [-0.48, 0, 0.48] : [0]).flatMap((offset) => {
+    const y = cluster && offset === 0 ? 4.16 : 3.82;
+    return [
+      cylinder(0.022, 4.8 - y, [x + offset, y, -1], wood),
+      cylinder(cluster ? 0.39 : 0.85, 0.45, [x + offset, y - 0.225, -1], trim),
+      cylinder(
+        cluster ? 0.31 : 0.73,
+        0.12,
+        [x + offset, y - 0.27, -1],
+        trim,
+        glow,
       ),
     ];
   });
 }
-
-function noticeBoard(x: number, y: number, z: number): Part[] {
-  return [
-    box([1.3, 0.9, 0.03], [x, y, z], "#a07f58"),
-    box([0.34, 0.44, 0.01], [x - 0.36, y + 0.32, z + 0.02], PAPER),
-    box([0.3, 0.3, 0.01], [x + 0.08, y + 0.48, z + 0.02], "#e6cf5a"),
-    box([0.36, 0.26, 0.01], [x + 0.36, y + 0.14, z + 0.02], PAPER),
-    box([0.28, 0.2, 0.01], [x - 0.02, y + 0.12, z + 0.02], "#e59ab0"),
-  ];
-}
-
-function waterCooler(x: number, z: number): Part[] {
-  return [
-    box([0.34, 0.95, 0.34], [x, 0, z], "#d9d8d0"),
-    box([0.2, 0.03, 0.14], [x, 0.56, z + 0.11], DARK_METAL),
-    cylinder(0.3, 0.42, [x, 0.95, z], "#9cc7dd", { opacity: 0.65 }),
-  ];
-}
-
-function bin(x: number, z: number): Part {
-  return cylinder(0.32, 0.46, [x, 0, z], DARK_METAL);
-}
-
-/** Strip lights, one of them dead and nobody has reported it. */
-function fluorescentTubes(height: number): Part[] {
-  const tubes: readonly (readonly [number, number, boolean])[] = [
-    [-5.2, -1.8, true],
-    [-1.7, -1.8, true],
-    [2.8, -1.8, false],
-    [5.4, -1.8, true],
-  ];
-  return tubes.flatMap(([x, z, working]) => [
-    box([1.5, 0.05, 0.22], [x, height, z], DARK_METAL),
-    box(
-      [1.4, 0.03, 0.14],
-      [x, height - 0.03, z],
-      working ? TUBE : "#6c6e66",
-      working ? { glow: TUBE_GLOW } : {},
+function seating(floor: number, side: number): Part[] {
+  const { seat, wood, trim } = palette(floor);
+  // Keep the seating in the strip in front of the desks' click targets.
+  const x = side * 3.35,
+    z = 3.53,
+    table = x - side * 0.98;
+  const parts = [
+    box([0.88, 0.36, 0.74], [x, 0.03, z], seat),
+    box([0.88, 0.56, 0.16], [x, 0.29, z + 0.3], seat),
+    ...[-0.39, 0.39].map((dx) =>
+      box([0.12, 0.32, 0.72], [x + dx, 0.27, z], seat),
     ),
-    box([0.02, 0.6, 0.02], [x - 0.5, height + 0.05, z], DARK_METAL),
-    box([0.02, 0.6, 0.02], [x + 0.5, height + 0.05, z], DARK_METAL),
-  ]);
+    cylinder(0.09, 0.5, [table, 0, z], trim),
+    cylinder(0.72, 0.07, [table, 0.49, z], wood),
+    ...pottedPlant(table, 0.56, z, 1),
+  ];
+  if (floor >= 3)
+    parts.push(
+      box([2.9, 0.44, 0.66], [side * 5.45, 0.06, 3.54], seat),
+      box([2.9, 0.68, 0.13], [side * 5.45, 0.36, 3.8], seat),
+      ...[-3, -2, -1, 0, 1, 2, 3].map((i) =>
+        box([0.05, 0.05, 0.04], [side * 5.45 + i * 0.36, 0.76, 3.87], trim),
+      ),
+    );
+  return parts;
 }
 
-/** Everything on the floor that is not a place the player can go. */
-export function floorScenery(
-  width: number,
-  depth: number,
-  height: number,
-): Part[] {
-  return [
-    ...carpet(width, depth),
-    ...shell(width, depth, height),
-    ...filingCabinets(1.9, -3.55),
-    ...noticeBoard(-1.8, 1.5, -3.88),
-    ...waterCooler(-2.5, -3.5),
-    ...pottedPlant(-1.1, 0, -3.45, 3),
-    ...pottedPlant(7.4, 0, 0.5, 3.4),
-    ...pottedPlant(-7.4, 0, 1.4, 3.4),
-    bin(1.5, 0.9),
-    bin(-2.75, 1.7),
-    ...moved(deskParts(2, 1.2, "#8f8c80", false), 2.9, 0.15),
-    ...fluorescentTubes(3.7),
+/** The shell's two painted surfaces are added by the renderer. */
+export function floorScenery(floor: number): Part[] {
+  const { wall, wood, trim } = palette(floor);
+  const parts = [
+    box([16.2, 0.32, 8.15], [0, -0.35, 0], wall),
+    ...lampPositions.flatMap((x) => lighting(floor, x)),
   ];
+  for (const side of [-1, 1]) {
+    const x = side * 7.96;
+    parts.push(
+      box([0.14, wallHeight, 8], [x, 0, 0], wall),
+      box([0.2, 0.07, 8], [x, wallHeight, 0], floor === 1 ? wood : trim),
+      ...pottedPlant(side * 7.38, 0, side < 0 ? 1.4 : 0.5, 3),
+    );
+    if (floor === 1) {
+      parts.push(
+        box([0.18, 2, 8], [x, 0, 0], "#6b7968"),
+        box([0.2, 0.07, 8], [x, 2, 0], wood),
+      );
+      for (let j = 0; j < 4; j++) {
+        const file = side * (2 + j * 0.55);
+        parts.push(box([0.52, 1.16, 0.6], [file, 0, -3.56], wood));
+        for (const y of [0.3, 0.64, 0.98])
+          parts.push(box([0.22, 0.07, 0.02], [file, y, -3.25], "#f5f0db"));
+      }
+    } else {
+      parts.push(...seating(floor, side));
+      for (let i = 0; i < 16; i++)
+        parts.push(box([0.22, 3.9, 0.055], [x, 0, -3.75 + i * 0.5], wood));
+      if (floor >= 3)
+        for (const y of [0.35, 1.35, 3.92])
+          parts.push(box([0.24, 0.055, 8], [x, y, 0], trim));
+    }
+  }
+  if (floor >= 3)
+    parts.push(box([16, 0.035, 0.02], [0, -0.16, 4.08], trim, { glow: trim }));
+  return parts;
 }

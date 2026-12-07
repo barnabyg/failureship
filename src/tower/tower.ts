@@ -1,27 +1,18 @@
 import {
-  AmbientLight,
   BoxGeometry,
-  type BufferGeometry,
   Color,
-  ConeGeometry,
-  CylinderGeometry,
-  DirectionalLight,
-  IcosahedronGeometry,
-  type Material,
   Mesh,
   MeshBasicMaterial,
-  MeshLambertMaterial,
   PCFShadowMap,
   PerspectiveCamera,
   Raycaster,
-  Scene,
   Vector2,
   Vector3,
   WebGLRenderer,
 } from "three";
-import { fittingsFor, type Fittings, type Part } from "./fittings";
-import { floorScenery } from "./scenery";
-
+import { box, type Fittings, type Part } from "./fittings";
+import { Landing, NO_GLOW, type PartMesh } from "./landing";
+import { wallHeight } from "./scenery";
 export interface RoomModel {
   id: string;
   x: number;
@@ -38,13 +29,8 @@ export interface ScreenPoint {
   y: number;
 }
 
-type PartMesh = Mesh<BufferGeometry, MeshLambertMaterial>;
-
-const FLOOR_WIDTH = 16;
-const FLOOR_DEPTH = 8;
-const WALL_HEIGHT = 4.2;
-const NO_GLOW = "#000000";
-const LIT_GLOW = "#39465a";
+const CAMERA_HEIGHT = 8.5;
+const LIT_GLOW = "#16171a";
 const HOVER_GLOW = "#6a7f9c";
 const DONE_DIMMING = 0.55;
 
@@ -53,15 +39,10 @@ const DONE_DIMMING = 0.55;
  * and clicks, and nothing about the rules of the game.
  */
 export class Tower {
-  private readonly scene = new Scene();
+  private readonly scene: Landing;
+  private destination?: Landing;
   private readonly camera = new PerspectiveCamera(38, 1, 0.1, 200);
   private readonly raycaster = new Raycaster();
-  private readonly geometries: Record<Part["shape"], BufferGeometry> = {
-    box: new BoxGeometry(1, 1, 1),
-    cylinder: new CylinderGeometry(0.5, 0.5, 1, 20),
-    cone: new ConeGeometry(0.5, 1, 3),
-    blob: new IcosahedronGeometry(0.5, 1),
-  };
   /** The solid boxes that clicks land on, so furniture never changes a target. */
   private readonly clickBoxes = new Map<string, Mesh>();
   private readonly furnishings = new Map<string, PartMesh[]>();
@@ -74,23 +55,20 @@ export class Tower {
   constructor(
     private readonly container: HTMLElement,
     rooms: readonly RoomModel[],
+    floor: number,
     private readonly onRoomClick: (roomId: string) => void,
   ) {
-    this.addParts(floorScenery(FLOOR_WIDTH, FLOOR_DEPTH, WALL_HEIGHT), 0, 0);
+    this.scene = new Landing(floor);
     for (const room of rooms) this.addRoom(room);
     this.scene.background = new Color("#20262b");
-    this.scene.add(new AmbientLight("#ffffff", 1.5));
-    this.scene.add(createSun());
-    this.camera.position.set(0, 8.5, 18);
+
+    this.camera.position.set(0, CAMERA_HEIGHT, 18);
     this.camera.lookAt(0, 2.8, 0);
 
     this.renderer = createRenderer();
     if (this.renderer) {
       this.renderer.shadowMap.enabled = true;
       this.renderer.shadowMap.type = PCFShadowMap;
-      // Nothing on the floor moves, so the shadows are only drawn once.
-      this.renderer.shadowMap.autoUpdate = false;
-      this.renderer.shadowMap.needsUpdate = true;
       container.appendChild(this.renderer.domElement);
       const canvas = this.renderer.domElement;
       canvas.addEventListener("click", this.handleClick);
@@ -98,6 +76,62 @@ export class Tower {
       canvas.addEventListener("pointerleave", this.handleLeave);
     }
     this.resize();
+  }
+
+  /** Draw the two lit landings in the same camera as it travels along the shaft. */
+  rideTo(
+    rooms: readonly RoomModel[],
+    floor: number,
+    up: boolean,
+    arrive: () => void,
+  ): () => void {
+    const rise = up ? 15 : -15;
+    this.destination = new Landing(floor, rise);
+    for (const room of rooms) this.destination.furnish(room);
+    const base = Math.min(0, rise) + wallHeight;
+    const span = Math.abs(rise) - wallHeight - 0.4;
+    const shaft: Part[] = [box([4, span, 0.4], [0, 0, -4], "#171e23")];
+    for (const x of [-1.6, -0.24, 0, 0.24, 1.6]) {
+      shaft.push(box([0.09, span, 0.1], [x, 0, -3.7], "#7a8286"));
+    }
+    for (const y of [2, 5, 8]) {
+      shaft.push(box([12, 0.16, 0.18], [0, y, -3.4], "#485055"));
+    }
+    for (const x of [-6, 6]) {
+      shaft.push(box([0.18, span, 0.2], [x, 0, -3], "#596269"));
+      for (const y of [1, 4, 7, 10]) {
+        shaft.push(
+          box([0.7, 0.08, 0.2], [x, y, -2.8], "#fff2cd", { glow: "#ffd180" }),
+        );
+      }
+    }
+    this.scene.addParts(shaft, 0, 0, base);
+
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let start: number | undefined;
+    let frame: number;
+    const draw = (now: number) => {
+      start ??= now;
+      const t =
+        reduced.matches || !this.renderer
+          ? 1
+          : Math.min(1, Math.max(0, (now - start - 280) / (up ? 2100 : 1350)));
+      // Glide into the new office on the way up. On the way down the
+      // brakes catch late and the car settles back onto its stop.
+      const progress = up
+        ? t * t * (3 - 2 * t)
+        : t < 0.82
+          ? 1.025 * (t / 0.82) ** 2
+          : 1 + 0.025 * ((1 - t) / 0.18) ** 2;
+      this.camera.position.y = CAMERA_HEIGHT + rise * progress;
+      this.render();
+      if (t === 1) arrive();
+      else frame = requestAnimationFrame(draw);
+    };
+    frame = requestAnimationFrame(draw);
+    return () => {
+      cancelAnimationFrame(frame);
+    };
   }
 
   /** Sets which rooms respond to the mouse, and how the rest are shown. */
@@ -142,46 +176,12 @@ export class Tower {
       canvas.remove();
       this.renderer.dispose();
     }
-    this.scene.traverse((object) => {
-      if (object instanceof Mesh) {
-        (object.geometry as BufferGeometry).dispose();
-        (object.material as Material).dispose();
-      }
-    });
-  }
-
-  /** Builds parts from their data, sharing a material between identical ones. */
-  private addParts(parts: readonly Part[], x: number, z: number): PartMesh[] {
-    const materials = new Map<string, MeshLambertMaterial>();
-    return parts.map((part) => {
-      const look = `${part.colour}|${part.glow ?? ""}|${String(part.opacity)}`;
-      let material = materials.get(look);
-      if (!material) {
-        material = new MeshLambertMaterial({
-          color: part.colour,
-          emissive: part.glow ?? NO_GLOW,
-          transparent: part.opacity !== undefined,
-          opacity: part.opacity ?? 1,
-        });
-        material.userData = { colour: part.colour, glow: part.glow ?? NO_GLOW };
-        materials.set(look, material);
-      }
-      const mesh = new Mesh(this.geometries[part.shape], material);
-      mesh.scale.set(...part.size);
-      mesh.position.set(part.at[0] + x, part.at[1], part.at[2] + z);
-      const solid = part.opacity === undefined && part.glow === undefined;
-      mesh.castShadow = solid && part.size[1] > 0.03;
-      mesh.receiveShadow = part.opacity === undefined;
-      this.scene.add(mesh);
-      return mesh;
-    });
+    this.scene.dispose();
+    this.destination?.dispose();
   }
 
   private addRoom(room: RoomModel): void {
-    this.furnishings.set(
-      room.id,
-      this.addParts(fittingsFor(room), room.x, room.z),
-    );
+    this.furnishings.set(room.id, this.scene.furnish(room));
     const clickBox = new Mesh(
       new BoxGeometry(room.width, room.height, room.depth),
       new MeshBasicMaterial(),
@@ -256,23 +256,14 @@ export class Tower {
   }
 
   private render(): void {
-    this.renderer?.render(this.scene, this.camera);
+    if (!this.renderer) return;
+    this.renderer.render(this.scene, this.camera);
+    if (this.destination) {
+      this.renderer.autoClear = false;
+      this.renderer.render(this.destination, this.camera);
+      this.renderer.autoClear = true;
+    }
   }
-}
-
-function createSun(): DirectionalLight {
-  const sun = new DirectionalLight("#fff6e6", 1.9);
-  sun.position.set(-6, 14, 10);
-  sun.castShadow = true;
-  sun.shadow.mapSize.set(2048, 2048);
-  sun.shadow.bias = -0.0005;
-  const reach = 14;
-  sun.shadow.camera.left = -reach;
-  sun.shadow.camera.right = reach;
-  sun.shadow.camera.top = reach;
-  sun.shadow.camera.bottom = -reach;
-  sun.shadow.camera.far = 40;
-  return sun;
 }
 
 /** Without WebGL the labels still work, so the game stays playable. */

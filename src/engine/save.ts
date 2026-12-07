@@ -59,7 +59,11 @@ export function readSave(text: string, content: Content, fresh: State): State {
   if (saved?.version !== SAVE_VERSION) {
     throw new UnusableSaveError("A save is of another version.");
   }
-  if (saved.content !== fingerprintOf(content)) {
+  const current = fingerprintOf(content);
+  // Phase 6 changed only room colours and fittings. Accept the previous stock
+  // deal for this exact replacement. The next save carries the new fingerprint.
+  const previousTower = saved.content === "bf91675a" && current === "2fc6713d";
+  if (saved.content !== current && !previousTower) {
     throw new UnusableSaveError("A save does not fit the content.");
   }
   const { state } = saved;

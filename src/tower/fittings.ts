@@ -60,6 +60,8 @@ export const moved = (parts: readonly Part[], dx: number, dz: number): Part[] =>
     at: [part.at[0] + dx, part.at[1], part.at[2] + dz],
   }));
 
+const OFFICE_SEAT = "#3f4d5c";
+const MEETING_SEAT = "#39424a";
 const METAL = "#7d8388";
 const DARK_METAL = "#44494d";
 const PLASTIC = "#2f3336";
@@ -79,8 +81,8 @@ export function officeChair(x: number, z: number): Part[] {
   return [
     cylinder(0.5, 0.04, [x, 0.02, z], PLASTIC),
     cylinder(0.07, 0.4, [x, 0.06, z], METAL),
-    box([0.46, 0.07, 0.44], [x, 0.46, z], "#3f4d5c"),
-    box([0.44, 0.5, 0.06], [x, 0.56, z + 0.22], "#3f4d5c"),
+    box([0.46, 0.07, 0.44], [x, 0.46, z], OFFICE_SEAT),
+    box([0.44, 0.5, 0.06], [x, 0.56, z + 0.22], OFFICE_SEAT),
   ];
 }
 
@@ -211,9 +213,9 @@ function meetingRoom(room: RoomLike): Part[] {
 
 function meetingChair(x: number, z: number, side: -1 | 1): Part[] {
   return [
-    box([0.38, 0.05, 0.36], [x, 0.44, z], "#39424a"),
+    box([0.38, 0.05, 0.36], [x, 0.44, z], MEETING_SEAT),
     box([0.06, 0.44, 0.06], [x, 0, z], METAL),
-    box([0.38, 0.38, 0.05], [x, 0.49, z + side * 0.17], "#39424a"),
+    box([0.38, 0.38, 0.05], [x, 0.49, z + side * 0.17], MEETING_SEAT),
   ];
 }
 
@@ -414,7 +416,18 @@ const BUILDERS: Record<Fittings, (room: RoomLike) => Part[]> = {
  */
 export function fittingsFor(
   room: RoomLike & { fittings?: Fittings | undefined },
+  finish?: { seat: string; metal: string | undefined },
 ): Part[] {
-  if (room.fittings) return BUILDERS[room.fittings](room);
+  if (room.fittings) {
+    const parts = BUILDERS[room.fittings](room);
+    if (!finish) return parts;
+    return parts.map((part) => {
+      if (part.colour === OFFICE_SEAT || part.colour === MEETING_SEAT)
+        return { ...part, colour: finish.seat };
+      if (part.colour === METAL && finish.metal)
+        return { ...part, colour: finish.metal };
+      return part;
+    });
+  }
   return [box([room.width, room.height, room.depth], [0, 0, 0], room.colour)];
 }
