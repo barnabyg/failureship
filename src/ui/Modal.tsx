@@ -4,20 +4,30 @@ interface Props {
   testId: string;
   title: string;
   wide?: boolean;
+  focusTitle?: boolean;
   onClose: () => void;
   children: ReactNode;
 }
 
 /** A dialog over everything. Nothing behind it can be used until it closes. */
-export function Modal({ testId, title, wide, onClose, children }: Props) {
+export function Modal({
+  testId,
+  title,
+  wide,
+  focusTitle,
+  onClose,
+  children,
+}: Props) {
+  const heading = useRef<HTMLHeadingElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const element = dialog.current;
     element?.showModal();
+    if (focusTitle) heading.current?.focus();
     return () => {
       element?.close();
     };
-  }, []);
+  }, [focusTitle]);
   return (
     <dialog
       ref={dialog}
@@ -29,7 +39,9 @@ export function Modal({ testId, title, wide, onClose, children }: Props) {
         onClose();
       }}
     >
-      <h2>{title}</h2>
+      <h2 ref={heading} tabIndex={focusTitle ? -1 : undefined}>
+        {title}
+      </h2>
       {children}
     </dialog>
   );

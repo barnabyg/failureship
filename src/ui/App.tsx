@@ -1,3 +1,15 @@
+import {
+  Consequences,
+  Debrief,
+  Prediction,
+  ReadingPeople,
+} from "./TutorialPanels";
+import {
+  isSeat,
+  readTutorial,
+  remember,
+  writeTutorial,
+} from "./tutorial-record";
 import { tutorialPlan, tutorialTip } from "./tutorial";
 import { useCallback, useEffect, useState } from "react";
 import { floorNumber, gameContent, panelText } from "../content";
@@ -121,6 +133,11 @@ export function App() {
   const [leavingFor, setLeavingFor] = useState<number | "tutorial" | null>(
     null,
   );
+  const [notes, setNotes] = useState(readTutorial);
+  const [predicting, setPredicting] = useState(false);
+  useEffect(() => {
+    writeTutorial(tutorial ? notes : null);
+  }, [tutorial, notes]);
   const [strategyOpen, setStrategyOpen] = useState(false);
   const [orgChartOpen, setOrgChartOpen] = useState(false);
   const [notebookOpen, setNotebookOpen] = useState(false);
@@ -171,6 +188,7 @@ export function App() {
   const choose = useCallback(
     (choice: Choice) => {
       const next = run.choose(choice);
+      if (tutorial) setNotes((old) => remember(old, view, choice, next));
       const from = view.job.id;
       // Going somewhere on the floor closes the inbox, back to its list.
       if (choice.type === "action") {
@@ -188,11 +206,12 @@ export function App() {
       setResultOpen(next.result !== null);
       setGame({ run, view: next });
     },
-    [run, view.job.id],
+    [run, view, tutorial],
   );
 
   const restart = (seed: number) => {
     setTutorial(false);
+    setNotes({});
     setGame(begin(seed));
     setInbox(freshInbox(0));
     setRunNumber((n) => n + 1);
@@ -209,6 +228,8 @@ export function App() {
     else setLeavingFor(seed);
   };
 
+  const mail = selectedMail(view, inbox);
+  const predictingSeat = tutorial && !showingResult && mail && isSeat(mail);
   const [objective, strategy] = tutorialPlan(view);
   return (
     <main className="game">
@@ -292,13 +313,19 @@ export function App() {
                 .replace("{total}", String(view.actions.total))}
             </h2>
             <strong>{objective}</strong>
+            {predictingSeat && (
+              <button
+                className="primary"
+                type="button"
+                onClick={() => {
+                  setPredicting(true);
+                }}
+              >
+                {panelText.tutorialPredict}
+              </button>
+            )}
             <p>
-              {tutorialTip(
-                view,
-                showingResult,
-                ride !== null,
-                selectedMail(view, inbox),
-              )}
+              {tutorialTip(view, showingResult, ride !== null, mail, notes)}
             </p>
           </section>
         )}
@@ -358,6 +385,25 @@ export function App() {
         <h2>{panelText.tooNarrowHeading}</h2>
         <p>{panelText.tooNarrowText}</p>
       </div>
+      {tutorial && !ride && floorNumber(view.job.id) > 1 && (
+        <Debrief
+          view={view}
+          notes={notes}
+          onFinish={() => {
+            setTutorial(false);
+          }}
+        />
+      )}
+      {predicting && (
+        <Prediction
+          view={view}
+          notes={notes}
+          onChange={setNotes}
+          onClose={() => {
+            setPredicting(false);
+          }}
+        />
+      )}
       {strategyOpen && (
         <Modal
           testId="tutorial-strategy"
@@ -367,6 +413,8 @@ export function App() {
           }}
         >
           <p>{strategy}</p>
+          {view.month <= 2 && <ReadingPeople />}
+          <Consequences view={view} />
           <button
             type="button"
             onClick={() => {
@@ -598,6 +646,7 @@ export function App() {
             setNotebookOpen(false);
           }}
         >
+          {tutorial && <ReadingPeople />}
           <Notebook
             notebook={view.notebook}
             fresh={notebookFresh}

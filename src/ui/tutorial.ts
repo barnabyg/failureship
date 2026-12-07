@@ -1,3 +1,4 @@
+import { isSeat, type TutorialRecord } from "./tutorial-record";
 import { floorNumber, gameContent, panelText as t } from "../content";
 import type { PlayerView } from "../engine";
 
@@ -37,7 +38,17 @@ const mailLessons = new Map([
   ["monthly-report", t.tutorialReport],
 ]);
 
+const replies = new Map([
+  ["training", t.tutorialTrainingAfter],
+  ["town-hall-seat", t.tutorialTownAfter],
+  ["desk-moves", t.tutorialDesksAfter],
+  ["deck-for-upstairs", t.tutorialSlidesAfter],
+  ["made-up-schedule", t.tutorialDatesAfter],
+  ["bonus-pot", t.tutorialBonusAfter],
+  ["shared-drive", t.tutorialDriveAfter],
+]);
 const meetings = new Map([
+  ["catch-up", t.tutorialCatch],
   ["meeting", t.tutorialAlignment],
   ["lessons-learned", t.tutorialBlame],
   ["quarterly-review", t.tutorialQuarter],
@@ -45,7 +56,6 @@ const meetings = new Map([
   ["budget-round", t.tutorialCuts],
   ["half-year-review", t.tutorialHalf],
   ["metric-review", t.tutorialMetric],
-  ["hiring-panel", t.tutorialHiring],
   ["leadership-induction", t.tutorialInduction],
 ]);
 
@@ -55,11 +65,17 @@ function suggest(label: string, why: string) {
 
 function reply(
   mail: Extract<Mail, { kind: "notification" }>,
+  notes: TutorialRecord,
   view: PlayerView,
 ) {
   const seat = mail.options.find((o) => o.id === "word-with-the-analyst");
+  if (seat?.affordable && !notes.revealed)
+    return notes.prediction ? t.tutorialOwnSeat : t.tutorialPredictTip;
   if (seat?.affordable)
-    return t.tutorialSeatReply.replace("{choice}", seat.label);
+    return (
+      (notes.approaches?.length ? t.tutorialRepeat + " " : "") +
+      t.tutorialSeatReply.replace("{choice}", seat.label)
+    );
   const report = mail.options.find((o) => o.id === "report");
   const free = mail.options.find(
     (o) => o.affordable && o.costLabel === gameContent.ui.freeLabel,
@@ -96,8 +112,10 @@ function aftermath(
 ) {
   switch (result.kind) {
     case "claim":
-      return t.tutorialClaimAfter;
+      return view.month === 2 ? t.tutorialAfterClaim : t.tutorialClaimAfter;
     case "answer":
+      if (result.optionId === "push-back") return t.tutorialPushAfter;
+      if (result.optionId === "make-the-deal") return t.tutorialTradeAfter;
       if (result.optionId === "stall") return t.tutorialStalled;
       switch (result.notificationId) {
         case "monthly-report":
@@ -117,11 +135,24 @@ function aftermath(
         case "laptops-request":
           return t.tutorialWordAfter;
         default:
-          return t.tutorialResult;
+          return replies.get(result.notificationId) ?? t.tutorialResult;
       }
     case "happened": {
       const action = result.actionId;
       if (action?.startsWith("work")) return project(view);
+      if (action === "meeting") return t.tutorialFirstRead;
+      if (action === "boss-office") return t.tutorialCatchAfter;
+      if (action === "meeting-hiring") return t.tutorialIndependentAfter;
+      if (
+        action === "meeting-budget" &&
+        view.promises.some((p) => p.month === view.month)
+      )
+        return [
+          t.tutorialPromiseAfter,
+          ...view.promises
+            .filter((p) => p.month === view.month)
+            .map((p) => p.status),
+        ].join(" ");
       if (action === "meeting-lessons") return t.tutorialBlameAfter;
       if (action === "meeting-workshop")
         return [t.tutorialWorkshopAfter, planStatus(view)].join(" ");
@@ -131,10 +162,18 @@ function aftermath(
   }
 }
 
-function floorTip(view: PlayerView) {
+function floorTip(view: PlayerView, notes: TutorialRecord) {
   const available = view.hotspots.filter((h) => h.state === "available");
   const meeting = available.find((h) => h.id.startsWith("meeting"));
   if (meeting) return t.tutorialMeet.replace("{place}", meeting.label);
+  if (
+    !notes.investigated &&
+    view.month === 2 &&
+    available.some((h) => h.id === "ask-around")
+  )
+    return t.tutorialInvestigate;
+  if (view.month === 3 && available.some((h) => h.id === "boss-office"))
+    return t.tutorialPrivate;
   const desk = available.find((h) => h.id.startsWith("work"));
   return desk ? t.tutorialDesk.replace("{place}", desk.label) : view.hint;
 }
@@ -144,15 +183,22 @@ export function tutorialTip(
   result: boolean,
   travelling: boolean,
   mail: Mail | undefined,
+  notes: TutorialRecord,
 ): string {
   if (travelling) return t.tutorialLift;
-  if (result && view.result) return aftermath(view, view.result);
+  if (result && view.result)
+    return notes.justEscaped
+      ? t.tutorialBillAfter
+      : aftermath(view, view.result);
   const step: Step | Mail = mail ?? view.step;
   switch (step.kind) {
     case "results":
     case "win":
       return t.tutorialEnd;
     case "scene": {
+      if (step.id === "hiring-panel") return t.tutorialIndependent;
+      const promise = step.options.find((o) => o.id === "promise-stationery");
+      if (promise) return suggest(promise.label, t.tutorialPromise);
       const special = step.options.find((o) =>
         ["take-the-blame", "screenshot-on-the-note"].includes(o.id),
       );
@@ -172,18 +218,27 @@ export function tutorialTip(
       );
     }
     case "find-out":
-      return t.tutorialFind;
+      return view.month === 2 &&
+        step.sources.every((p) => p.id !== "analyst") &&
+        step.subjects.some((p) => p.id === "analyst")
+        ? t.tutorialAsk
+        : t.tutorialFind;
     case "story":
       return [
         project(view),
         months[view.month - 1]?.[2] ?? t.tutorialStory,
+        ...view.gauges.flatMap((g) =>
+          g.moves.filter((m) => m.month === view.month).map((m) => m.note),
+        ),
+        t.tutorialReviewMoves,
       ].join(" ");
     case "notice":
-      if (step.decided) return t.tutorialMissed;
+      if (step.decided) return t.tutorialNoSeat;
+      if (view.inbox.items.some(isSeat)) return t.tutorialVacancy;
       if (mail) return t.tutorialRead;
       return planStatus(view) || t.tutorialResult;
     case "notification": {
-      if (mail) return reply(step, view);
+      if (mail) return reply(step, notes, view);
       const vacancy = step.options.some(
         (o) => o.id === "word-with-the-analyst" && o.affordable,
       );
@@ -196,6 +251,6 @@ export function tutorialTip(
       );
     }
     case "actions":
-      return floorTip(view);
+      return floorTip(view, notes);
   }
 }

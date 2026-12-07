@@ -259,6 +259,13 @@ export async function playUntil(
       await carryOn.click();
     } else if (await meeting.isVisible()) {
       await meeting.click();
+    } else if (followTutorial) {
+      const advice = await page.getByTestId("tutorial").innerText();
+      if (advice.includes("Select The photocopier"))
+        await page.getByTestId("hotspot-ask-around").click();
+      else if (advice.includes("Select Your boss's office"))
+        await page.getByTestId("hotspot-boss-office").click();
+      else await desk.click();
     } else {
       await desk.click();
     }
