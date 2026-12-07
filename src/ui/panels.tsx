@@ -313,6 +313,15 @@ function openInInbox(view: PlayerView, opened: string | null): string | null {
   return null;
 }
 
+export function selectedMail(
+  view: PlayerView,
+  inbox: { open: boolean; opened: string | null },
+) {
+  if (view.waiting || !inbox.open) return undefined;
+  const key = openInInbox(view, inbox.opened);
+  return view.inbox.items.find((item, i) => inboxKey(item, i) === key);
+}
+
 interface StepPanelProps {
   view: PlayerView;
   onChoose: (choice: Choice) => void;

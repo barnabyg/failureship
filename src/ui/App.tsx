@@ -18,7 +18,7 @@ import { endsAfter, playToMonth } from "./later-month";
 import { Modal } from "./Modal";
 import { Notebook, monthLabel } from "./Notebook";
 import { StepTag, stepTag } from "./Panel";
-import { inboxKey, StepPanel } from "./panels";
+import { inboxKey, selectedMail, StepPanel } from "./panels";
 import {
   readResultOpen,
   readSavedRun,
@@ -288,7 +288,12 @@ export function App() {
                 String(view.month),
               )}{" "}
             </strong>
-            {tutorialTip(view, showingResult, ride !== null)}
+            {tutorialTip(
+              view,
+              showingResult,
+              ride !== null,
+              selectedMail(view, inbox),
+            )}
           </p>
         )}
         <button

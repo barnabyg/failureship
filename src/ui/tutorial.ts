@@ -1,4 +1,4 @@
-import { floorNumber, panelText } from "../content";
+import { floorNumber, gameContent, panelText } from "../content";
 import type { PlayerView } from "../engine";
 
 const lessons = [
@@ -15,6 +15,7 @@ export function tutorialTip(
   view: PlayerView,
   result: boolean,
   travelling: boolean,
+  mail: PlayerView["inbox"]["items"][number] | undefined,
 ): string {
   const { step, month } = view;
   if (step.kind === "results" || step.kind === "win")
@@ -22,6 +23,27 @@ export function tutorialTip(
   if (travelling) return panelText.tutorialLift;
   if (floorNumber(view.job.id) > 1) return panelText.tutorialPromoted;
   if (result) return panelText.tutorialResult;
+  if (mail?.kind === "notice") return panelText.tutorialRead;
+  if (mail?.kind === "escape") return panelText.tutorialEscape;
+  if (mail?.kind === "notification") {
+    const seat = mail.options.find((o) => o.id === "word-with-the-analyst");
+    const report = mail.options.find((o) => o.id === "report");
+    const free = mail.options.find(
+      (o) => o.affordable && o.costLabel === gameContent.ui.freeLabel,
+    );
+    if (seat?.affordable)
+      return panelText.tutorialSeatReply.replace("{choice}", seat.label);
+    if (report?.affordable)
+      return panelText.tutorialReport.replace("{choice}", report.label);
+    if (free)
+      return [
+        seat?.blockedBy,
+        panelText.tutorialFree.replace("{choice}", free.label),
+      ]
+        .filter(Boolean)
+        .join(" ");
+    return view.hint;
+  }
   switch (step.kind) {
     case "scene": {
       const special = step.options.find((o) =>
@@ -47,7 +69,14 @@ export function tutorialTip(
     case "notice":
       return lessons[month - 1] ?? panelText.tutorialNotice;
     case "notification":
-      return panelText.tutorialInbox;
+      return (
+        panelText.tutorialInbox.replace("{subject}", step.subject) +
+        (step.options.some(
+          (o) => o.id === "word-with-the-analyst" && o.affordable,
+        )
+          ? " " + panelText.tutorialSeatOpen
+          : "")
+      );
     case "actions":
       return (
         (lessons[month - 1] ?? panelText.tutorialNotice) +
