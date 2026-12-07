@@ -52,6 +52,8 @@ test.describe("the inbox", () => {
     await page.getByTestId("hotspot-work").click();
     await readResult(page);
     await expect(page.getByTestId("inbox-item")).toHaveCount(4);
+    await page.getByTestId("open-inbox").click();
+    await expect(mail.getByText(/Select any subject/)).toBeVisible();
     await page.getByTestId("inbox-item").last().click();
     await expect(mail.locator("h2")).toHaveText("Hot-desking: where are we?");
     await mail.locator('[data-testid^="option-"]').first().click();

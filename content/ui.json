@@ -19,6 +19,7 @@
   "answerLabel": "You answered",
   "inboxEmpty": "Your inbox is clear. Click a place on the floor.",
   "inboxHeading": "Inbox",
+  "inboxChoose": "Select any subject to choose what to answer next.",
   "inboxToAnswer": "{n} to answer",
   "inboxNothing": "Nothing to answer",
   "inboxTag": "Inbox · {n} to answer before the month closes",
