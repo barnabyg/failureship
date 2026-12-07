@@ -1,0 +1,61 @@
+.lift-cabin {
+  --lamp: #ffce73;
+  padding: 10px 12px 12px;
+  background: linear-gradient(
+    105deg,
+    #655540,
+    #d5b678 12%,
+    #59472c 35%,
+    #ad8e54 80%,
+    #57472d
+  );
+  border: 1px solid #302d29;
+  border-radius: 4px;
+}
+.lift-cabin[data-direction="down"] {
+  --lamp: #ff9677;
+  background: linear-gradient(
+    105deg,
+    #53585b,
+    #979da0 12%,
+    #494e51 35%,
+    #74787b 80%,
+    #43494a
+  );
+}
+.lift-display {
+  margin: 0 auto 10px;
+  width: fit-content;
+  padding: 6px 22px;
+  background: #171918;
+  color: var(--lamp);
+  box-shadow:
+    inset 0 2px 4px black,
+    0 1px 1px #ffffff70;
+  text-shadow: 0 0 8px currentColor;
+  font: bold 1rem/1.5 monospace;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.lift-display span {
+  margin-right: 1em;
+}
+.lift-window {
+  aspect-ratio: 1.8;
+  background: #20262b;
+  border: 4px solid #171918;
+  pointer-events: none;
+}
+.lift-window canvas {
+  display: block;
+}
+.modal:has(.lift-cabin) button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.modal:has(.lift-cabin)::backdrop {
+  background: rgb(8 12 15 / 90%);
+}
+.lift-window:not(:has(canvas)) {
+  display: none;
+}

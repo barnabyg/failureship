@@ -19,7 +19,7 @@ import {
   Vector3,
   WebGLRenderer,
 } from "three";
-import { fittingsFor, type Fittings, type Part } from "./fittings";
+import { box, fittingsFor, type Fittings, type Part } from "./fittings";
 import { floorScenery } from "./scenery";
 
 export interface RoomModel {
@@ -40,6 +40,7 @@ export interface ScreenPoint {
 
 type PartMesh = Mesh<BufferGeometry, MeshLambertMaterial>;
 
+const CAMERA_HEIGHT = 8.5;
 const FLOOR_WIDTH = 16;
 const FLOOR_DEPTH = 8;
 const WALL_HEIGHT = 4.2;
@@ -81,7 +82,7 @@ export class Tower {
     this.scene.background = new Color("#20262b");
     this.scene.add(new AmbientLight("#ffffff", 1.5));
     this.scene.add(createSun());
-    this.camera.position.set(0, 8.5, 18);
+    this.camera.position.set(0, CAMERA_HEIGHT, 18);
     this.camera.lookAt(0, 2.8, 0);
 
     this.renderer = createRenderer();
@@ -98,6 +99,69 @@ export class Tower {
       canvas.addEventListener("pointerleave", this.handleLeave);
     }
     this.resize();
+  }
+
+  /** A temporary cutaway for the ride. Only the camera moves, so the two
+   * landings and the shaft share one shadow pass throughout the journey. */
+  rideTo(
+    rooms: readonly RoomModel[],
+    up: boolean,
+    arrive: () => void,
+  ): () => void {
+    const rise = up ? 15 : -15;
+    this.addParts(
+      floorScenery(FLOOR_WIDTH, FLOOR_DEPTH, WALL_HEIGHT),
+      0,
+      0,
+      rise,
+    );
+    for (const room of rooms)
+      this.addParts(fittingsFor(room), room.x, room.z, rise);
+    const base = Math.min(0, rise) + WALL_HEIGHT;
+    const span = Math.abs(rise) - WALL_HEIGHT - 0.4;
+    const shaft: Part[] = [box([4, span, 0.4], [0, 0, -4], "#171e23")];
+    for (const x of [-1.6, -0.24, 0, 0.24, 1.6]) {
+      shaft.push(box([0.09, span, 0.1], [x, 0, -3.7], "#7a8286"));
+    }
+    for (const y of [2, 5, 8]) {
+      shaft.push(box([12, 0.16, 0.18], [0, y, -3.4], "#485055"));
+    }
+    for (const x of [-6, 6]) {
+      shaft.push(box([0.18, span, 0.2], [x, 0, -3], "#596269"));
+      for (const y of [1, 4, 7, 10]) {
+        shaft.push(
+          box([0.7, 0.08, 0.2], [x, y, -2.8], "#fff2cd", { glow: "#ffd180" }),
+        );
+      }
+    }
+    this.addParts(shaft, 0, 0, base);
+    if (this.renderer) this.renderer.shadowMap.needsUpdate = true;
+
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let start: number | undefined;
+    let frame: number;
+    const draw = (now: number) => {
+      start ??= now;
+      const t =
+        reduced.matches || !this.renderer
+          ? 1
+          : Math.min(1, Math.max(0, (now - start - 280) / (up ? 2100 : 1350)));
+      // Glide into the new office on the way up. On the way down the
+      // brakes catch late and the car settles back onto its stop.
+      const progress = up
+        ? t * t * (3 - 2 * t)
+        : t < 0.82
+          ? 1.025 * (t / 0.82) ** 2
+          : 1 + 0.025 * ((1 - t) / 0.18) ** 2;
+      this.camera.position.y = CAMERA_HEIGHT + rise * progress;
+      this.render();
+      if (t === 1) arrive();
+      else frame = requestAnimationFrame(draw);
+    };
+    frame = requestAnimationFrame(draw);
+    return () => {
+      cancelAnimationFrame(frame);
+    };
   }
 
   /** Sets which rooms respond to the mouse, and how the rest are shown. */
@@ -151,7 +215,12 @@ export class Tower {
   }
 
   /** Builds parts from their data, sharing a material between identical ones. */
-  private addParts(parts: readonly Part[], x: number, z: number): PartMesh[] {
+  private addParts(
+    parts: readonly Part[],
+    x: number,
+    z: number,
+    y = 0,
+  ): PartMesh[] {
     const materials = new Map<string, MeshLambertMaterial>();
     return parts.map((part) => {
       const look = `${part.colour}|${part.glow ?? ""}|${String(part.opacity)}`;
@@ -168,7 +237,7 @@ export class Tower {
       }
       const mesh = new Mesh(this.geometries[part.shape], material);
       mesh.scale.set(...part.size);
-      mesh.position.set(part.at[0] + x, part.at[1], part.at[2] + z);
+      mesh.position.set(part.at[0] + x, part.at[1] + y, part.at[2] + z);
       const solid = part.opacity === undefined && part.glow === undefined;
       mesh.castShadow = solid && part.size[1] > 0.03;
       mesh.receiveShadow = part.opacity === undefined;
