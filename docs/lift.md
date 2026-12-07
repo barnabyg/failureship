@@ -40,7 +40,7 @@ immediately. Without WebGL, the indicator and text still give the destination.
 ## Owner decision
 
 Record the verdict in [#173](https://github.com/barnabyg/failureship/issues/173).
-The owner chose the members’ club and dropped the view of past decisions on lower floors
+The owner chose the members' club and dropped the view of past decisions on lower floors
 (story 89). Only the current floor stays on screen during play.
 
 - **Promotion.** Could you tell which floor you had reached without reading the job title?

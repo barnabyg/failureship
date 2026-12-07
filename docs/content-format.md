@@ -457,8 +457,8 @@ The floors of the tower, from the bottom up. Each has a `job`, which keys it, th
 that the header, the e-mails and the official story show, and its `rooms`: positions, sizes,
 colours, `fittings` and, for a place the player can see but not act on, such as the lift, a
 `sign`. Content goes to a floor as [Floors and their months](#floors-and-their-months) says. A room
-without `fittings` is a plain box. All three playable floors specify fittings. The floor’s
-position in the list sets its lighting, scenery and upholstery. The room’s `colour` sets
+without `fittings` is a plain box. All three playable floors specify fittings. The floor's
+position in the list sets its lighting, scenery and upholstery. The room's `colour` sets
 its main furniture finish. Room ids are unique across floors, so the same kind of place on another floor, such as your
 desk, is an action of its own, with its own id.
 The player reaches another floor only by a [seat](#vacanciesjson), and the lift is ridden then.
