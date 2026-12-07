@@ -35,8 +35,14 @@ export default null;`,
 export default defineConfig({
   plugins: [react(), sayWhichDataFileIsNotJson()],
   build: {
-    // Three.js and the game's text are the bundle, and it has one screen, so a
-    // single chunk is fine. Review if hosting is ever added.
+    // Keep the tower renderer cacheable when the game's lessons and stories change.
+    rolldownOptions: {
+      output: {
+        codeSplitting: {
+          groups: [{ name: "three", test: /node_modules[\\/]three[\\/]/ }],
+        },
+      },
+    },
     chunkSizeWarningLimit: 1600,
   },
   test: {
