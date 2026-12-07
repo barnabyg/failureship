@@ -53,6 +53,7 @@ asking at the photocopier, visiting your boss and giving your word. When the sea
 who decides before asking for a hint. You make the hiring decision yourself and can lose the seat.
 Missing the workshop launch can delay the decision until month 9. If no seat opens, the guide explains other routes.
 If promoted, step out on Floor 2 for a review of your choices. Closing it ends the guide.
+If you resume an older tutorial save, the review may lack details of earlier choices.
 Open **Explore this strategy** to restart or finish. **Finish tutorial and keep playing** hides the tips without losing progress.
 
 To try it, add `?seed=2` to the address the command prints. File the report, go to the meeting each
