@@ -413,6 +413,11 @@ body {
   font-weight: 600;
 }
 
+.panel button.inbox-item[aria-current="false"] {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
 .panel button.inbox-item[aria-current="true"] {
   border-left-color: var(--accent);
   background: #eef3f8;

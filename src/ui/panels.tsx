@@ -254,6 +254,9 @@ function InboxList({
 }) {
   return (
     <nav className="inbox" aria-label={panelText.inboxHeading}>
+      {open && items.filter(toAnswer).length > 1 && (
+        <small>{panelText.inboxChoose}</small>
+      )}
       <ul className="inbox-list" data-testid="inbox-list">
         {items.map((item, index) => {
           const key = inboxKey(item, index);

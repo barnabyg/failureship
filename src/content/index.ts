@@ -128,6 +128,7 @@ const panelSchema = z.strictObject(
       "answerLabel",
       "inboxEmpty",
       "inboxHeading",
+      "inboxChoose",
       "inboxToAnswer",
       "inboxNothing",
       "inboxTag",
