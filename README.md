@@ -134,7 +134,8 @@ down the lift, under whoever takes your seat. A few fire you outright, and say s
 
 The **Run** menu at the top right holds **New run** and **Restart from seed**, and leaving a run asks first. A
 friend on your seed gets your deal. Each step is saved in your browser, hidden truth and all, so a
-reload carries on, and a change to `content/` or the game offers a new run.
+reload carries on. Incompatible content or rules offer a new run. The Phase 6 refit keeps
+runs from the preceding unmodified game and updates their content stamp on the next save.
 
 ## Change the game
 
