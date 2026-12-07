@@ -189,7 +189,11 @@ export async function answerNotification(page: Page) {
  * files the report, says no to the rest, goes to the meeting and then to the desk,
  * until the wanted thing can be pressed.
  */
-export async function playUntil(page: Page, testId: string) {
+export async function playUntil(
+  page: Page,
+  testId: string,
+  followTutorial = false,
+) {
   if (testId === "panel-results") walkingToTheEnd(page);
   const wanted = page.getByTestId(testId);
   const notification = page.getByTestId("panel-notification");
@@ -221,11 +225,25 @@ export async function playUntil(page: Page, testId: string) {
     } else if (await escape.isVisible()) {
       await escape.click();
     } else if (await notification.isVisible()) {
-      await answerNotification(page);
+      const word = page.getByTestId("option-word-with-the-analyst");
+      if (followTutorial && (await word.isVisible())) {
+        await expect(page.locator(".next")).toContainText("Senior Analyst");
+        await word.click();
+      } else await answerNotification(page);
     } else if (await unanswered.first().isVisible()) {
       await unanswered.first().click();
     } else if (await scene.isVisible()) {
-      await page.locator('[data-testid^="scene-option-"]').first().click();
+      const options = page.locator('[data-testid^="scene-option-"]');
+      if (followTutorial) {
+        const tip = await page.locator(".next").innerText();
+        for (const option of await options.all()) {
+          if (tip.includes(await option.innerText())) {
+            await option.click();
+            break;
+          }
+        }
+        await expect(scene).toBeHidden();
+      } else await options.first().click();
     } else if (await carryOn.isVisible()) {
       await carryOn.click();
     } else if (await meeting.isVisible()) {

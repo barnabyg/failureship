@@ -118,3 +118,19 @@ test("lose the seat to a Rival, who becomes your boss", async ({ page }) => {
     "Head of Special Projects",
   );
 });
+test("follow the tutorial to Team lead and keep playing", async ({ page }) => {
+  test.setTimeout(240000);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await freshRun(page, "/?seed=14");
+  await page.getByText("Play tutorial", { exact: true }).click();
+  await page.getByText("Start tutorial", { exact: true }).click();
+  await expect(page).toHaveURL(/tutorial=1/);
+  await page.reload();
+  await playUntil(page, "decided", true);
+  await page.getByTestId("continue").click();
+  await page.getByTestId("lift-step-out").click();
+  await expect(page.locator(".next")).toContainText("You made Team lead");
+  await page.getByText("Finish tutorial and keep playing").click();
+  await expect(page).not.toHaveURL(/tutorial=1/);
+  await expect(page.getByText("Play tutorial", { exact: true })).toBeVisible();
+});
