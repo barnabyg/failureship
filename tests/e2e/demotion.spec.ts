@@ -84,6 +84,16 @@ test("a big mistake on Floor 2 demotes you, and the lift takes you down", async 
   await expect(page.getByTestId("room-sign-lift")).toContainText("Floor 2");
   await expect(page.getByTestId("room-sign-lift-2")).toHaveCount(0);
 
+  // The table must already respond before another choice refreshes the floor.
+  const label = await page
+    .getByTestId("hotspot-meeting-speak-up")
+    .boundingBox();
+  if (!label) throw Error("Missing meeting label.");
+  const x = label.x + label.width / 2;
+  const y = label.y + label.height + 58;
+  await page.mouse.move(x, y);
+  await expect(page.locator(".stage canvas")).toHaveCSS("cursor", "pointer");
+
   await page.getByTestId("open-org-chart").click();
   const chart = page.getByTestId("org-chart");
   await expect(chart).toContainText("Team Leader, your boss");
@@ -91,8 +101,7 @@ test("a big mistake on Floor 2 demotes you, and the lift takes you down", async 
   await page.getByTestId("close-org-chart").click();
 
   // Floor 1 picks up where it was left: its eighth month's meeting.
-  await playUntil(page, "hotspot-meeting-speak-up");
-  await page.getByTestId("hotspot-meeting-speak-up").click();
+  await page.mouse.click(x, y);
   await expect(page.getByTestId("panel-scene")).toContainText(
     "Speak Up Listening Session",
   );

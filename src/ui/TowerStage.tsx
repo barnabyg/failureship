@@ -62,6 +62,8 @@ export function TowerStage({
     };
   }, [rooms, floor]);
 
+  // Stepping out replaces the tower even when the choices have not changed.
+  // Apply the current targets to the new model as well.
   useEffect(() => {
     const clickable = waiting
       ? []
@@ -71,7 +73,7 @@ export function TowerStage({
       new Set(clickable.map((h) => h.place)),
       new Set(done.map((h) => h.place)),
     );
-  }, [hotspots, legal, waiting]);
+  }, [hotspots, legal, waiting, rooms, floor]);
 
   const signed = unlabelled ? [] : rooms;
   const labelled = unlabelled ? [] : hotspots;
