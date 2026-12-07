@@ -191,7 +191,10 @@ How to run the checks and tests is in [AGENTS.md](AGENTS.md#verifying).
 - `src/tower/` draws the floor the view names, and holds no rules.
 - `src/ui/` holds the React panels over the tower: `App.tsx` wires them to the run, and rides the
   lift when the floor changes, and `TowerStage.tsx` the tower's hotspots. `panels.tsx` picks each
-  step's panel, the larger being `ScenePanel.tsx`, `FindOutPanel.tsx` and `ResultsPanel.tsx`;
+  step's panel, the larger being `ScenePanel.tsx`, `FindOutPanel.tsx` and `ResultsPanel.tsx`.
+  The results panel orders the reveals about people (`ResultsPeople.tsx`), events
+  (`ResultsEvents.tsx`) and marks, claims and clues (`ResultsEvidence.tsx`).
+  `ResultsSection.tsx` holds their shared folding section.
   `Panel.tsx` holds their frame and buttons, `Result.tsx` what the player's own choices led to, shown
   alone until Continue, and `Intranet.tsx` the e-mails and newsletter. `Header.tsx` draws
   the header and status card, with `RunControls.tsx` (the Run menu) and `StandingBar.tsx`.

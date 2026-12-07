@@ -4,10 +4,10 @@ import { HALVES, forShow, planner } from "./climb-survey";
 describe("the climb to the top of Floor 3, by doing the Plans", () => {
   it.each(
     HALVES.flatMap((_, h) => [
-      ["for real", planner, h] as const,
-      ["for show", forShow, h] as const,
+      ["for real", h, planner] as const,
+      ["for show", h, forShow] as const,
     ]),
-  )("plays half the deals %s: half %i", (_, survey, h) => {
+  )("plays half the deals %s: half %i", (_, h, survey) => {
     expect(survey.half(h)).toHaveLength(100);
   });
 
