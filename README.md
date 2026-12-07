@@ -10,6 +10,25 @@ Floor 3, with kinds of boss, the Monthly Status Report, Demands, Budgets, every 
 Threads, hidden risks, news that travels, Company Events, your word and Deals, Believers who change,
 Gauges, reviews, Rivals, Grand Plans and more than one route up. You can be fired, or win, sort of.
 
+## Phase 6 tower studies
+
+Compare three possible looks across all three floors. From the repository root in PowerShell,
+open the [offline gallery](docs/tower/index.html) in your browser. No installation is needed.
+
+```powershell
+Invoke-Item ./docs/tower/index.html
+```
+
+Read each row from left to right and open a still to check the controls at full size.
+For [#170](https://github.com/barnabyg/failureship/issues/170), pick a direction and note
+what to borrow or change on each floor. These are visual prototypes. Normal play is unchanged.
+
+To regenerate the stills with dependencies and Playwright Chromium installed, use Node 22.6+
+and run `node --experimental-strip-types scripts/capture-tower.mjs` from the repository root.
+The script plays seed 2 to each role, keeps the game's controls and swaps in a study for the
+tower canvas. Upper floors reuse equivalent Floor 1 furniture as stand-ins. The studies do
+not simulate hover, play or lift travel.
+
 ## Play
 
 You need [Node.js](https://nodejs.org/) 22 or later. From the root of the repository, run:
