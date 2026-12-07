@@ -1,3 +1,4 @@
+import { expectFinish } from "./landing";
 import { expect, test } from "@playwright/test";
 import { freshRun, playUntil } from "./play";
 
@@ -61,7 +62,13 @@ test("win the seat, and ride the lift to Floor 2", async ({ page }) => {
   await page.clock.fastForward(50);
   await expect(page.getByTestId("lift-display")).toContainText("2 · Team lead");
   await page.clock.resume();
+  await expect(page.getByTestId("lift-step-out")).toBeEnabled({
+    timeout: 15000,
+  });
+  await expectFinish(page.getByTestId("lift-ride"), "oak");
   await page.getByTestId("lift-step-out").click();
+  await expect(page.getByTestId("room-sign-lift-2")).toBeVisible();
+  await expectFinish(page.getByTestId("stage"), "oak");
 
   await expect(page.getByTestId("job-title")).toHaveText("Team lead");
   await expect(page.getByTestId("month")).toContainText("8 of 18");

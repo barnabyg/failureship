@@ -44,6 +44,18 @@ try {
         "open",
       );
       await page.mouse.move(0, 0);
+      if (process.argv.includes("--playable")) {
+        await expect(page.locator(".stage canvas")).toBeVisible();
+        await page.screenshot({
+          path:
+            level === 0
+              ? "docs/screenshot.png"
+              : "docs/tower/play-" + (level + 1) + ".png",
+          animations: "disabled",
+        });
+        await page.close();
+        continue;
+      }
       for (const style of ["club", "garden", "signal"]) {
         await page.evaluate(
           async ([direction, index]) => {

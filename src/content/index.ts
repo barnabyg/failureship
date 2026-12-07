@@ -304,3 +304,8 @@ export const gaugeTitles = parseGaugeTitles(
   writtenGaugeTitles,
   gameContent.gauges,
 );
+
+/** A floor's number, counting from the bottom of the tower. */
+export function floorNumber(job: string): number {
+  return gameContent.floors.findIndex((f) => f.job === job) + 1;
+}

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { floorOf } from "../engine";
 import { Tower } from "../tower/tower";
 import "./lift.css";
-import { gameContent, panelText } from "../content";
+import { floorNumber, gameContent, panelText } from "../content";
 import { Modal } from "./Modal";
 
 /**
@@ -16,11 +16,6 @@ export interface Ride {
 }
 
 const rideKey = "failureship.ride";
-
-/** A floor's number, counting from the bottom of the tower. */
-function floorNumber(job: string): number {
-  return gameContent.floors.findIndex((f) => f.job === job) + 1;
-}
 
 /** The ride the player had not finished, if any, so that a reload keeps it. */
 export function readRide(): Ride | null {
@@ -62,12 +57,12 @@ export function LiftRide({
   useEffect(() => {
     const element = windowRef.current;
     if (!element) return;
-    const tower = new Tower(element, departure.rooms, () => undefined);
+    const tower = new Tower(element, departure.rooms, from, () => undefined);
     const resize = new ResizeObserver(() => {
       tower.resize();
     });
     resize.observe(element);
-    const stop = tower.rideTo(destination.rooms, up, () => {
+    const stop = tower.rideTo(destination.rooms, to, up, () => {
       setArrived(true);
     });
     return () => {
@@ -75,7 +70,7 @@ export function LiftRide({
       resize.disconnect();
       tower.dispose();
     };
-  }, [departure, destination, up]);
+  }, [departure, destination, from, to, up]);
   return (
     <Modal
       wide

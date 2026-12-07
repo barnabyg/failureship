@@ -1,3 +1,4 @@
+import { expectFinish } from "./landing";
 import { expect, test } from "@playwright/test";
 import { freshRun, openInboxIfAny, playUntil, readAnyResult } from "./play";
 
@@ -37,7 +38,13 @@ test("ride the lift to Floor 3, do its Grand Plan, and win the way out of it", a
     "Floor 2. The doors close.",
   );
   await expect(page.getByTestId("lift-ride-floors")).toContainText("Floor 3.");
+  await expect(page.getByTestId("lift-step-out")).toBeEnabled({
+    timeout: 15000,
+  });
+  await expectFinish(page.getByTestId("lift-ride"), "green");
   await page.getByTestId("lift-step-out").click();
+  await expect(page.getByTestId("room-sign-lift-3")).toBeVisible();
+  await expectFinish(page.getByTestId("stage"), "green");
   await expect(page.getByTestId("job-title")).toHaveText("Middle manager");
   await expect(page.getByTestId("month")).toContainText("12 of 18");
 

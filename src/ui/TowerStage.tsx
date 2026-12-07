@@ -4,6 +4,7 @@ import type { Choice, Hotspot, Room } from "../engine";
 import { Tower, type ScreenPoint } from "../tower/tower";
 
 interface Props {
+  floor: number;
   rooms: readonly Room[];
   hotspots: readonly Hotspot[];
   legal: readonly Choice[];
@@ -19,6 +20,7 @@ const takable = (legal: readonly Choice[], actionId: string) =>
 
 /** The tower with its hotspots: a model behind, and labelled buttons in front. */
 export function TowerStage({
+  floor,
   rooms,
   hotspots,
   legal,
@@ -44,7 +46,7 @@ export function TowerStage({
   useEffect(() => {
     const element = stage.current;
     if (!element) return;
-    const built = new Tower(element, rooms, (id) => {
+    const built = new Tower(element, rooms, floor, (id) => {
       roomClick.current(id);
     });
     tower.current = built;
@@ -58,7 +60,7 @@ export function TowerStage({
       built.dispose();
       tower.current = null;
     };
-  }, [rooms]);
+  }, [rooms, floor]);
 
   useEffect(() => {
     const clickable = waiting

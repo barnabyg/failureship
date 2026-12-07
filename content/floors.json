@@ -10,7 +10,7 @@
         "width": 4.4,
         "depth": 3.6,
         "height": 1.6,
-        "colour": "#8fa3b0",
+        "colour": "#768281",
         "fittings": "meeting-room"
       },
       {
@@ -20,7 +20,7 @@
         "width": 3,
         "depth": 2.8,
         "height": 2.2,
-        "colour": "#b5a58a",
+        "colour": "#768281",
         "fittings": "kitchen"
       },
       {
@@ -30,7 +30,7 @@
         "width": 2.2,
         "depth": 1.6,
         "height": 1.5,
-        "colour": "#7f8a99",
+        "colour": "#768281",
         "fittings": "desk"
       },
       {
@@ -40,7 +40,7 @@
         "width": 2.2,
         "depth": 1.4,
         "height": 1.4,
-        "colour": "#8b8f86",
+        "colour": "#768281",
         "fittings": "desk"
       },
       {
@@ -50,7 +50,7 @@
         "width": 2.4,
         "depth": 1.4,
         "height": 1.4,
-        "colour": "#9a9a8e",
+        "colour": "#768281",
         "fittings": "desk"
       },
       {
@@ -60,7 +60,7 @@
         "width": 2.4,
         "depth": 1.4,
         "height": 1.4,
-        "colour": "#a8a29a",
+        "colour": "#768281",
         "fittings": "cluttered-desk"
       },
       {
@@ -70,7 +70,7 @@
         "width": 1.6,
         "depth": 1.2,
         "height": 1,
-        "colour": "#9fa8a0",
+        "colour": "#768281",
         "fittings": "photocopier"
       },
       {
@@ -80,7 +80,7 @@
         "width": 2,
         "depth": 1.6,
         "height": 1.1,
-        "colour": "#8d8578",
+        "colour": "#768281",
         "fittings": "loading-bay"
       },
       {
@@ -90,7 +90,7 @@
         "width": 1.8,
         "depth": 1.6,
         "height": 5.6,
-        "colour": "#6f7479",
+        "colour": "#768281",
         "fittings": "lift",
         "sign": {
           "title": "Lift",
@@ -110,7 +110,8 @@
         "width": 4.4,
         "depth": 3.6,
         "height": 1.6,
-        "colour": "#93a6a1"
+        "colour": "#794029",
+        "fittings": "meeting-room"
       },
       {
         "id": "tea-point",
@@ -119,7 +120,8 @@
         "width": 3,
         "depth": 2.8,
         "height": 2.2,
-        "colour": "#b9ab94"
+        "colour": "#794029",
+        "fittings": "kitchen"
       },
       {
         "id": "programme-office",
@@ -128,7 +130,8 @@
         "width": 2.2,
         "depth": 1.6,
         "height": 1.5,
-        "colour": "#858fa0"
+        "colour": "#794029",
+        "fittings": "desk"
       },
       {
         "id": "boss-office-2",
@@ -137,7 +140,8 @@
         "width": 2.2,
         "depth": 1.4,
         "height": 1.4,
-        "colour": "#8f9488"
+        "colour": "#794029",
+        "fittings": "desk"
       },
       {
         "id": "team-desks",
@@ -146,7 +150,8 @@
         "width": 2.4,
         "depth": 1.4,
         "height": 1.4,
-        "colour": "#a09f92"
+        "colour": "#794029",
+        "fittings": "desk"
       },
       {
         "id": "your-office",
@@ -155,7 +160,8 @@
         "width": 2.4,
         "depth": 1.4,
         "height": 1.4,
-        "colour": "#aea79d"
+        "colour": "#794029",
+        "fittings": "cluttered-desk"
       },
       {
         "id": "printer",
@@ -164,7 +170,8 @@
         "width": 1.6,
         "depth": 1.2,
         "height": 1,
-        "colour": "#a3aca4"
+        "colour": "#794029",
+        "fittings": "photocopier"
       },
       {
         "id": "lift-2",
@@ -173,7 +180,8 @@
         "width": 1.8,
         "depth": 1.6,
         "height": 5.6,
-        "colour": "#73787d",
+        "colour": "#794029",
+        "fittings": "lift",
         "sign": {
           "title": "Lift",
           "detail": "To Floor 3. By promotion only. Down: by arrangement."
@@ -192,7 +200,8 @@
         "width": 4.4,
         "depth": 3.6,
         "height": 1.6,
-        "colour": "#97a4b3"
+        "colour": "#401f18",
+        "fittings": "meeting-room"
       },
       {
         "id": "coffee-bar",
@@ -201,7 +210,8 @@
         "width": 3,
         "depth": 2.8,
         "height": 2.2,
-        "colour": "#bfae97"
+        "colour": "#401f18",
+        "fittings": "kitchen"
       },
       {
         "id": "transformation-office",
@@ -210,7 +220,8 @@
         "width": 2.2,
         "depth": 1.6,
         "height": 1.5,
-        "colour": "#8a92a6"
+        "colour": "#401f18",
+        "fittings": "desk"
       },
       {
         "id": "boss-office-3",
@@ -219,7 +230,8 @@
         "width": 2.2,
         "depth": 1.4,
         "height": 1.4,
-        "colour": "#949889"
+        "colour": "#401f18",
+        "fittings": "desk"
       },
       {
         "id": "managers-floor",
@@ -228,7 +240,8 @@
         "width": 2.4,
         "depth": 1.4,
         "height": 1.4,
-        "colour": "#a6a497"
+        "colour": "#401f18",
+        "fittings": "desk"
       },
       {
         "id": "corner-office",
@@ -237,7 +250,8 @@
         "width": 2.4,
         "depth": 1.4,
         "height": 1.4,
-        "colour": "#b3aba0"
+        "colour": "#401f18",
+        "fittings": "cluttered-desk"
       },
       {
         "id": "scanner",
@@ -246,7 +260,8 @@
         "width": 1.6,
         "depth": 1.2,
         "height": 1,
-        "colour": "#a7afa8"
+        "colour": "#401f18",
+        "fittings": "photocopier"
       },
       {
         "id": "lift-3",
@@ -255,7 +270,8 @@
         "width": 1.8,
         "depth": 1.6,
         "height": 5.6,
-        "colour": "#777c81",
+        "colour": "#401f18",
+        "fittings": "lift",
         "sign": {
           "title": "Lift",
           "detail": "To Floor 4. Closed for refurbishment. Down: by arrangement."
