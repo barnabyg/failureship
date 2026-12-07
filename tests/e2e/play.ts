@@ -225,9 +225,18 @@ export async function playUntil(
     } else if (await escape.isVisible()) {
       await escape.click();
     } else if (await notification.isVisible()) {
+      if (
+        followTutorial &&
+        (await page.getByTestId("option-report").isVisible())
+      )
+        await expect(page.locator(".next")).not.toContainText(
+          "Have a word with the Senior Analyst about it",
+        );
       const word = page.getByTestId("option-word-with-the-analyst");
       if (followTutorial && (await word.isVisible())) {
-        await expect(page.locator(".next")).toContainText("Senior Analyst");
+        await expect(page.locator(".next")).toContainText(
+          "Have a word with the Senior Analyst about it",
+        );
         await word.click();
       } else await answerNotification(page);
     } else if (await unanswered.first().isVisible()) {

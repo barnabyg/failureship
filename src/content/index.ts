@@ -276,6 +276,12 @@ const panelSchema = z.strictObject(
       "tutorialStory",
       "tutorialNotice",
       "tutorialInbox",
+      "tutorialSeatOpen",
+      "tutorialSeatReply",
+      "tutorialReport",
+      "tutorialFree",
+      "tutorialRead",
+
       "tutorialActions",
       "tutorialTry",
       "tutorialFinish",
