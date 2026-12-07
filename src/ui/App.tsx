@@ -1,7 +1,11 @@
 import {
+  Advice,
+  PlanLesson,
+  Roadmap,
   Consequences,
   Debrief,
   Prediction,
+  ReadBoss,
   ReadingPeople,
 } from "./TutorialPanels";
 import {
@@ -10,7 +14,7 @@ import {
   remember,
   writeTutorial,
 } from "./tutorial-record";
-import { tutorialPlan, tutorialTip } from "./tutorial";
+import { firstTool, tutorialPlan, tutorialLesson } from "./tutorial";
 import { useCallback, useEffect, useState } from "react";
 import { floorNumber, gameContent, panelText } from "../content";
 import {
@@ -230,7 +234,21 @@ export function App() {
 
   const mail = selectedMail(view, inbox);
   const predictingSeat = tutorial && !showingResult && mail && isSeat(mail);
-  const [objective, strategy] = tutorialPlan(view);
+  const [objective, strategy] = tutorialPlan(view, notes);
+  const current = mail ?? view.step;
+  const lessonKey = [
+    view.month,
+    view.actions.spent,
+    showingResult,
+    current.kind,
+    "id" in current ? current.id : "",
+    inbox.open,
+    notes.revealed,
+  ].join("-");
+  const workshop =
+    !showingResult &&
+    current.kind === "scene" &&
+    current.id === "ideas-workshop";
   return (
     <main className="game">
       <TowerStage
@@ -313,49 +331,42 @@ export function App() {
                 .replace("{total}", String(view.actions.total))}
             </h2>
             <strong>{objective}</strong>
-            {predictingSeat && (
-              <button
-                className="primary"
-                type="button"
-                onClick={() => {
-                  setPredicting(true);
-                }}
-              >
-                {panelText.tutorialPredict}
-              </button>
+            {notes.planNew && view.grandPlan && (
+              <p>{panelText.tutorialPlanNew}</p>
             )}
-            <p>
-              {tutorialTip(view, showingResult, ride !== null, mail, notes)}
-            </p>
+            <Advice
+              key={lessonKey}
+              lesson={tutorialLesson(
+                view,
+                showingResult,
+                ride !== null,
+                mail,
+                notes,
+              )}
+              onPredict={
+                predictingSeat
+                  ? () => {
+                      setPredicting(true);
+                    }
+                  : undefined
+              }
+              onStrategy={() => {
+                setStrategyOpen(true);
+              }}
+              workshop={workshop}
+              notes={notes}
+              onChange={setNotes}
+            />
           </section>
         )}
-        {tutorial && (
-          <button
-            type="button"
-            onClick={() => {
-              setStrategyOpen(true);
-            }}
-          >
-            {panelText.tutorialStrategy}
-          </button>
-        )}
-        <button
-          type="button"
-          onClick={() => {
-            if (tutorial) setTutorial(false);
-            else setLeavingFor("tutorial");
-          }}
-        >
-          {tutorial ? panelText.tutorialFinish : panelText.tutorialPlay}
-        </button>
-        {tutorial && (
+        {!tutorial && (
           <button
             type="button"
             onClick={() => {
               setLeavingFor("tutorial");
             }}
           >
-            {panelText.tutorialRestart}
+            {panelText.tutorialPlay}
           </button>
         )}
       </aside>
@@ -406,6 +417,8 @@ export function App() {
       )}
       {strategyOpen && (
         <Modal
+          wide
+          focusTitle
           testId="tutorial-strategy"
           title={objective}
           onClose={() => {
@@ -413,8 +426,33 @@ export function App() {
           }}
         >
           <p>{strategy}</p>
+          <p>{showingResult ? panelText.resultHint : view.hint}</p>
+          {view.month === 1 && <Roadmap />}
+          <PlanLesson view={view} />
+          {view.month >= 3 && <ReadBoss view={view} />}
           {view.month <= 2 && <ReadingPeople />}
           <Consequences view={view} />
+          <h3>{panelText.tutorialControls}</h3>
+          <div className="panel-actions">
+            <button
+              type="button"
+              onClick={() => {
+                setStrategyOpen(false);
+                setTutorial(false);
+              }}
+            >
+              {panelText.tutorialFinish}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setStrategyOpen(false);
+                setLeavingFor("tutorial");
+              }}
+            >
+              {panelText.tutorialRestart}
+            </button>
+          </div>
           <button
             type="button"
             onClick={() => {
@@ -481,6 +519,16 @@ export function App() {
                 {view.grandPlan.what}
               </p>
               <p data-testid="grand-plan-opens">{panelText.grandPlanOpens}</p>
+              {tutorial && (
+                <>
+                  <p>{panelText.tutorialPlanExplain}</p>
+                  <p>
+                    {firstTool(view)
+                      ? panelText.tutorialPlanPaths
+                      : panelText.tutorialLaterPlan}
+                  </p>
+                </>
+              )}
               <p data-testid="grand-plan-status">{view.grandPlan.status}</p>
             </div>
           )}
@@ -697,6 +745,8 @@ export function App() {
       )}
       {leavingFor !== null && (
         <Modal
+          wide={leavingFor === "tutorial"}
+          focusTitle={leavingFor === "tutorial"}
           testId="confirm-leave"
           title={
             leavingFor === "tutorial"
@@ -707,7 +757,12 @@ export function App() {
             setLeavingFor(null);
           }}
         >
-          {leavingFor === "tutorial" && <p>{panelText.tutorialConfirm}</p>}
+          {leavingFor === "tutorial" && (
+            <>
+              <Roadmap />
+              <p>{panelText.tutorialConfirm}</p>
+            </>
+          )}
           <p>{panelText.leaveBody.replace("{month}", monthText(view))}</p>
           <div className="panel-actions">
             <button

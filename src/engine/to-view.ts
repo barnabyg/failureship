@@ -639,6 +639,14 @@ export function toView(state: State, world: World): PlayerView {
   const { content } = world;
   const left = remaining(state, content);
   const actionsLabel = countActions(content, left);
+  const step = shownStep(state, world);
+  const seatCloses = state.vacancies.find(
+    (v) => v.opened <= state.month && !v.decided,
+  )?.decides;
+  const announcedDecider =
+    step.kind === "notice" && step.decided
+      ? state.vacancies.findLast((v) => v.decided)?.decided?.decider
+      : undefined;
   return structuredClone({
     notebook: {
       clues: state.clues.map(({ month, source, text, about }) => ({
@@ -683,7 +691,9 @@ export function toView(state: State, world: World): PlayerView {
     ),
     inbox: toInbox(state, content),
     waiting: !onTheFloor(state, content),
-    step: shownStep(state, world),
+    step,
+    ...(seatCloses === undefined ? {} : { seatCloses }),
+    ...(announcedDecider ? { announcedDecider } : {}),
     result: shownResult(state, content),
     hint: hintFor(state, content).replaceAll("{actions}", actionsLabel),
     choices: legalChoices(state, world),

@@ -48,11 +48,12 @@ is made for a 1920×1080 screen, and needs a window at least 1280 pixels wide.
 
 Choose **Play tutorial** beside the next-step hint for a guided climb to Team lead.
 Starting replaces your save. Each month has a goal. Open **Explore this strategy** for the reasoning,
-then follow the suggested choices on seed 2 or experiment. Practise marking a hunch in the Notebook,
+then follow the suggestions on seed 2 or experiment. From month 3, reveal hints as needed. Practise marking a hunch in the Notebook,
 asking at the photocopier, visiting your boss and giving your word. When the seat opens, predict
 who decides before asking for a hint. You make the hiring decision yourself and can lose the seat.
+Missing the workshop launch can delay the decision until month 9. If no seat opens, the guide explains other routes.
 If promoted, step out on Floor 2 for a review of your choices. Closing it ends the guide.
-**Finish tutorial and keep playing** hides the tips without losing progress.
+Open **Explore this strategy** to restart or finish. **Finish tutorial and keep playing** hides the tips without losing progress.
 
 To try it, add `?seed=2` to the address the command prints. File the report, go to the meeting each
 month and choose the first thing, but take the blame yourself in month 2's Lessons Learned Review,

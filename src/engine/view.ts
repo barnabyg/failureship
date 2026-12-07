@@ -405,6 +405,9 @@ export type ResultView =
 
 /** Only what the player is entitled to see. It never holds undiscovered truth. */
 export interface PlayerView {
+  /** Public deadline while a vacancy is open. Only the appointment notice names its decider. */
+  seatCloses?: number | undefined;
+  announcedDecider?: string | undefined;
   notebook: {
     /** Never says which of these can be trusted, until the results screen. */
     /** `about` names whom a clue concerns. Never whether it can be trusted. */

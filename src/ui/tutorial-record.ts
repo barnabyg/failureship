@@ -5,6 +5,15 @@ import type { Choice, PlayerView } from "../engine";
 // disappear from the screen before the lift arrives. Old saves need no migration.
 const record = z.object({
   prediction: z.string().optional(),
+  predictionId: z.string().optional(),
+  deciderId: z.string().optional(),
+  deciderTitle: z.string().optional(),
+  forecast: z.string().optional(),
+  praised: z.boolean().optional(),
+  reviewed: z.boolean().optional(),
+  lateLaunch: z.boolean().optional(),
+  workshop: z.string().optional(),
+  planNew: z.boolean().optional(),
   revealed: z.boolean().optional(),
   opening: z.string().optional(),
   decision: z.string().optional(),
@@ -44,6 +53,8 @@ export function remember(
 ): TutorialRecord {
   const notes = {
     ...previous,
+    planNew:
+      !!next.grandPlan && before.grandPlan?.title !== next.grandPlan.title,
     justEscaped:
       choice.type === "escape" && choice.billId === "tool-hollow-landed",
   };
@@ -61,6 +72,12 @@ export function remember(
   )
     notes.direct = true;
   if (choice.type === "scene") {
+    if (choice.sceneId === "catch-up")
+      notes.praised = choice.optionId === "learn-from-boss";
+    if (choice.sceneId === "half-year-review") notes.reviewed = true;
+    if (choice.optionId === "screenshot-for-the-review")
+      notes.lateLaunch = true;
+    if (choice.sceneId === "ideas-workshop") notes.workshop = choice.optionId;
     if (choice.optionId === "screenshot-on-the-note") notes.screenshot = true;
     if (before.step.kind === "scene" && before.step.id === "hiring-panel")
       notes.hiring = before.step.options.find(
@@ -80,12 +97,20 @@ export function remember(
   if (next.step.kind === "notice") {
     if (next.step.decided) {
       notes.decision = next.step.decided.inFact;
+      notes.deciderId = next.announcedDecider;
+      notes.deciderTitle = before.notebook.marks.find(
+        (p) => p.id === next.announcedDecider,
+      )?.title;
       notes.paper = next.step.decided.onPaper?.text;
     } else if (
-      !before.inbox.items.some(isSeat) &&
-      next.inbox.items.some(isSeat)
+      before.seatCloses === undefined &&
+      next.seatCloses !== undefined
     ) {
       notes.opening = next.step.body;
+      delete notes.decision;
+      delete notes.deciderId;
+      delete notes.deciderTitle;
+      delete notes.predictionId;
       delete notes.prediction;
       delete notes.revealed;
       delete notes.approaches;
