@@ -225,19 +225,21 @@ export async function playUntil(
     } else if (await escape.isVisible()) {
       await escape.click();
     } else if (await notification.isVisible()) {
-      if (
-        followTutorial &&
-        (await page.getByTestId("option-report").isVisible())
-      )
-        await expect(page.locator(".next")).not.toContainText(
-          "Have a word with the Senior Analyst about it",
+      if (followTutorial) {
+        const guide = page.getByTestId("tutorial");
+        const advice = await guide.locator(":scope > p").innerText();
+        if (await page.getByTestId("option-report").isVisible())
+          expect(advice).not.toContain("Senior Analyst");
+        const labels = notification.locator(
+          '[data-testid^="option-"]:enabled > span:first-child',
         );
-      const word = page.getByTestId("option-word-with-the-analyst");
-      if (followTutorial && (await word.isVisible())) {
-        await expect(page.locator(".next")).toContainText(
-          "Have a word with the Senior Analyst about it",
+        const choices = (await labels.allInnerTexts()).filter((label) =>
+          advice.includes(label),
         );
-        await word.click();
+        expect(choices, advice).toHaveLength(1);
+        const [label] = choices;
+        if (!label) throw new Error(advice);
+        await notification.getByText(label, { exact: true }).click();
       } else await answerNotification(page);
     } else if (await unanswered.first().isVisible()) {
       await unanswered.first().click();

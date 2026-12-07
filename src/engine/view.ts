@@ -379,6 +379,7 @@ export type ResultView =
   /** What happened at a place on the floor, or in a Scene. */
   | {
       kind: "happened";
+      actionId: string | null;
       title: string;
       body: string;
       /** How the boss took it. Signs only: it never says the boss's kind. */
@@ -393,6 +394,8 @@ export type ResultView =
   /** A Notification answered: the e-mail, the answer and what it led to. */
   | {
       kind: "answer";
+      notificationId: string;
+      optionId: string;
       from: string;
       subject: string;
       body: string;

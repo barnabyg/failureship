@@ -1,4 +1,4 @@
-import { tutorialTip } from "./tutorial";
+import { tutorialPlan, tutorialTip } from "./tutorial";
 import { useCallback, useEffect, useState } from "react";
 import { floorNumber, gameContent, panelText } from "../content";
 import {
@@ -121,6 +121,7 @@ export function App() {
   const [leavingFor, setLeavingFor] = useState<number | "tutorial" | null>(
     null,
   );
+  const [strategyOpen, setStrategyOpen] = useState(false);
   const [orgChartOpen, setOrgChartOpen] = useState(false);
   const [notebookOpen, setNotebookOpen] = useState(false);
   // How many clues were new as the Notebook opened, which opening clears.
@@ -208,6 +209,7 @@ export function App() {
     else setLeavingFor(seed);
   };
 
+  const [objective, strategy] = tutorialPlan(view);
   return (
     <main className="game">
       <TowerStage
@@ -269,7 +271,7 @@ export function App() {
         aria-live="polite"
         title={view.step.kind === "results" ? undefined : panelText.goal}
       >
-        {view.month === 1 && view.step.kind !== "results" && (
+        {!tutorial && view.month === 1 && view.step.kind !== "results" && (
           <p className="goal" data-testid="goal">
             {panelText.goal}
           </p>
@@ -281,20 +283,34 @@ export function App() {
           </p>
         </div>
         {tutorial && (
-          <p>
-            <strong>
-              {panelText.tutorialHeading.replace(
-                "{month}",
-                String(view.month),
-              )}{" "}
-            </strong>
-            {tutorialTip(
-              view,
-              showingResult,
-              ride !== null,
-              selectedMail(view, inbox),
-            )}
-          </p>
+          <section className="tutorial" data-testid="tutorial">
+            <h2>
+              {panelText.tutorialHeading.replace("{month}", String(view.month))}{" "}
+              ·{" "}
+              {panelText.tutorialBudget
+                .replace("{left}", String(view.actions.remaining))
+                .replace("{total}", String(view.actions.total))}
+            </h2>
+            <strong>{objective}</strong>
+            <p>
+              {tutorialTip(
+                view,
+                showingResult,
+                ride !== null,
+                selectedMail(view, inbox),
+              )}
+            </p>
+          </section>
+        )}
+        {tutorial && (
+          <button
+            type="button"
+            onClick={() => {
+              setStrategyOpen(true);
+            }}
+          >
+            {panelText.tutorialStrategy}
+          </button>
         )}
         <button
           type="button"
@@ -342,6 +358,25 @@ export function App() {
         <h2>{panelText.tooNarrowHeading}</h2>
         <p>{panelText.tooNarrowText}</p>
       </div>
+      {strategyOpen && (
+        <Modal
+          testId="tutorial-strategy"
+          title={objective}
+          onClose={() => {
+            setStrategyOpen(false);
+          }}
+        >
+          <p>{strategy}</p>
+          <button
+            type="button"
+            onClick={() => {
+              setStrategyOpen(false);
+            }}
+          >
+            {panelText.closeLabel}
+          </button>
+        </Modal>
+      )}
       {orgChartOpen && (
         <Modal
           testId="org-chart"

@@ -342,6 +342,35 @@ body {
   font-weight: 600;
 }
 
+.next:has(.tutorial) {
+  max-height: calc(100% - 110px);
+  overflow-y: auto;
+}
+.tutorial {
+  margin: 6px 0;
+  padding-top: 6px;
+  border-top: 1px solid var(--rule);
+}
+.tutorial strong {
+  color: var(--accent);
+}
+/* Leave the lowest room labels clickable while the floor is open. */
+.game:has(.stage[data-floor="open"]) .next:has(.tutorial) {
+  max-height: 27%;
+  line-height: 1.25;
+}
+.next:has(.tutorial) > button {
+  font-size: 0.875rem;
+  padding: 4px 8px;
+  margin-right: 4px;
+}
+.next:has(.tutorial) .next-line h2 {
+  display: none;
+}
+.tutorial h2 {
+  white-space: normal;
+}
+
 .panel {
   position: absolute;
   top: 92px;

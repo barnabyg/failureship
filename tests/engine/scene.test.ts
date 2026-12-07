@@ -135,6 +135,7 @@ describe("the meeting Scene", () => {
       kind: "happened",
       title: "The meeting",
       body: "BACKED-RIGHT: Ana Abel nods.",
+      actionId: "meeting",
       spent: "Go to meeting",
     });
   });

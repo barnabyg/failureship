@@ -23,6 +23,7 @@ describe("the result of a place on the floor", () => {
       kind: "happened",
       title: "At kettle",
       body: "You spent time at kettle.",
+      actionId: "kettle",
       spent: "Go to kettle",
     });
     expect(view.choices).toContainEqual({ type: "action", actionId: "desk" });
