@@ -1,3 +1,4 @@
+import { tutorialTip } from "./tutorial";
 import { useCallback, useEffect, useState } from "react";
 import { floorNumber, gameContent, panelText } from "../content";
 import {
@@ -112,7 +113,14 @@ export function App() {
   const [{ run, view }, setGame] = useState(first.game);
   const [message, setMessage] = useState(first.refused);
   const [saveLost, setSaveLost] = useState(first.saveLost);
-  const [leavingFor, setLeavingFor] = useState<number | null>(null);
+  const [tutorial, setTutorial] = useState(
+    () =>
+      first.game.view.seed === 2 &&
+      new URLSearchParams(location.search).has("tutorial"),
+  );
+  const [leavingFor, setLeavingFor] = useState<number | "tutorial" | null>(
+    null,
+  );
   const [orgChartOpen, setOrgChartOpen] = useState(false);
   const [notebookOpen, setNotebookOpen] = useState(false);
   // How many clues were new as the Notebook opened, which opening clears.
@@ -141,8 +149,10 @@ export function App() {
   useEffect(() => {
     const url = new URL(window.location.href);
     url.searchParams.set("seed", String(view.seed));
+    if (tutorial) url.searchParams.set("tutorial", "1");
+    else url.searchParams.delete("tutorial");
     window.history.replaceState(null, "", url);
-  }, [view.seed]);
+  }, [view.seed, tutorial]);
 
   // Every step, without the player doing anything, so that a reload re-rolls nothing.
   useEffect(() => {
@@ -181,6 +191,7 @@ export function App() {
   );
 
   const restart = (seed: number) => {
+    setTutorial(false);
     setGame(begin(seed));
     setInbox(freshInbox(0));
     setRunNumber((n) => n + 1);
@@ -269,6 +280,31 @@ export function App() {
             {showingResult ? panelText.resultHint : view.hint}
           </p>
         </div>
+        {tutorial && (
+          <p>
+            <strong>Road to Team lead · Month {view.month}. </strong>
+            {tutorialTip(view, showingResult, ride !== null)}
+          </p>
+        )}
+        <button
+          type="button"
+          onClick={() => {
+            if (tutorial) setTutorial(false);
+            else setLeavingFor("tutorial");
+          }}
+        >
+          {tutorial ? "Finish tutorial and keep playing" : "Play tutorial"}
+        </button>
+        {tutorial && (
+          <button
+            type="button"
+            onClick={() => {
+              setLeavingFor("tutorial");
+            }}
+          >
+            Restart tutorial
+          </button>
+        )}
       </aside>
       <StepTag.Provider value={showingResult ? null : stepTag(view)}>
         <StepPanel
@@ -568,11 +604,21 @@ export function App() {
       {leavingFor !== null && (
         <Modal
           testId="confirm-leave"
-          title={panelText.leaveTitle}
+          title={
+            leavingFor === "tutorial"
+              ? "Start the tutorial?"
+              : panelText.leaveTitle
+          }
           onClose={() => {
             setLeavingFor(null);
           }}
         >
+          {leavingFor === "tutorial" && (
+            <p>
+              This replaces your saved run with seed 2. Follow the tips to reach
+              Floor 2 in month 8. Other choices can change the outcome.
+            </p>
+          )}
           <p>{panelText.leaveBody.replace("{month}", monthText(view))}</p>
           <div className="panel-actions">
             <button
@@ -580,10 +626,15 @@ export function App() {
               className="primary"
               data-testid="confirm-leave-yes"
               onClick={() => {
-                restart(leavingFor);
+                if (leavingFor === "tutorial") {
+                  restart(2);
+                  setTutorial(true);
+                } else restart(leavingFor);
               }}
             >
-              {panelText.leaveConfirm}
+              {leavingFor === "tutorial"
+                ? "Start tutorial"
+                : panelText.leaveConfirm}
             </button>
             <button
               type="button"
