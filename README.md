@@ -20,8 +20,11 @@ Invoke-Item ./docs/tower/index.html
 ```
 
 Read each row from left to right and open a still to check the controls at full size.
-For [#170](https://github.com/barnabyg/failureship/issues/170), pick a direction and note
-what to borrow or change on each floor. These are visual prototypes. Normal play is unchanged.
+For [#170](https://github.com/barnabyg/failureship/issues/170), the owner chose **A, the members’ club**,
+as shown, without changes or elements from the other studies. The progression from the
+[records office](docs/tower/club-1.png) through the [partners’ suite](docs/tower/club-2.png)
+to the [private club](docs/tower/club-3.png) makes promotion visible while the action labels
+stay in place. These stills are the references for implementation.
 
 To regenerate the stills with dependencies and Playwright Chromium installed, use Node 22.6+
 and run `node --experimental-strip-types scripts/capture-tower.mjs` from the repository root.
