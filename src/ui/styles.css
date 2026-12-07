@@ -1210,3 +1210,16 @@ body {
   font-size: 0.8125rem;
   font-weight: 600;
 }
+
+.lesson summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--accent);
+}
+.tutorial button {
+  display: block;
+  margin: 4px 0;
+}
+.tutorial-guess {
+  max-width: 100%;
+}

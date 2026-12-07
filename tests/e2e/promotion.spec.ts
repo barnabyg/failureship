@@ -139,17 +139,61 @@ test("follow the tutorial to Team lead and keep playing", async ({ page }) => {
   await expect(guide).toContainText("remember");
   await page.reload();
   await expect(guide).toContainText("remember");
+  await playUntil(page, "subject-analyst", true);
+  await expect(guide).toContainText("Select Senior Analyst");
+  await page.getByTestId("subject-analyst").click();
+  await page.getByRole("button", { name: /^Notebook/ }).click();
+  await expect(page.getByTestId("notebook")).toContainText(
+    "Mistakes cost nothing",
+  );
+  await page.getByTestId("about-associate").click();
+  await page.getByTestId("mark-associate").selectOption({ label: "Believer" });
+  await page.getByTestId("close-notebook").click();
+  await playUntil(page, "scene-option-learn-from-boss", true);
+  await expect(guide).toContainText("Test praise");
+  await playUntil(page, "scene-option-promise-stationery", true);
+  await expect(guide).toContainText("giving your word");
+  await page.getByTestId("scene-option-promise-stationery").click();
+  await expect(guide).toContainText("Your word given");
+  await page.getByTestId("open-word").click();
+  await expect(page.getByTestId("word")).toContainText("did not believe you");
+  await page.getByTestId("close-word").click();
   await playUntil(page, "scene-option-screenshot-on-the-note", true);
   await expect(guide).toContainText("a seat can open");
+  await playUntil(page, "option-word-with-the-analyst", true);
+  await expect(guide).not.toContainText("Have a word with the Senior Analyst");
+  await guide.getByRole("button", { name: "Who awards the seat?" }).click();
+  const prediction = page.getByTestId("prediction");
+  await expect(prediction).toContainText("stop talking when Priya");
+  await expect(prediction).toContainText("top of the wall");
+  await prediction.getByRole("combobox").selectOption("Office Co-ordinator");
+  await prediction.getByText("Save prediction and show the reasoning").click();
+  await expect(prediction).toContainText("Try the Senior Analyst");
+  await page.keyboard.press("Escape");
+  await playUntil(page, "scene-option-hire-the-best", true);
+  await expect(guide).toContainText("Your call");
+  await page.getByTestId("scene-option-hire-the-best").click();
   await playUntil(page, "decided", true);
   await page.getByTestId("continue").click();
   await page.getByTestId("lift-step-out").click();
-  await expect(page.locator(".next")).toContainText("You made Team lead");
-  await playUntil(page, "scene-option-ask-what-it-excels-at", true);
-  await expect(page.getByTestId("tutorial")).toContainText(
-    "new boss handles scrutiny",
-  );
-  await page.getByText("Finish tutorial and keep playing").click();
+  const review = page.getByTestId("tutorial-debrief");
+  await expect(review).toBeVisible();
+  await expect(review.locator("h2")).toBeInViewport();
+  await page.reload();
+  for (const text of [
+    "Office Co-ordinator",
+    "moving up to lead Special Projects",
+    "Senior Analyst's decision",
+    "excellent candidate",
+    "helped your case",
+    "counted against you on paper",
+    "did not believe you",
+    "figures on your desk",
+    "bonus",
+  ])
+    await expect(review).toContainText(text);
+  await review.getByText("Finish tutorial and keep playing").click();
+  await expect(guide).toHaveCount(0);
   await expect(page).not.toHaveURL(/tutorial=1/);
   await expect(page.getByText("Play tutorial", { exact: true })).toBeVisible();
 });
@@ -172,4 +216,27 @@ test("the first lesson leaves the floor usable and follows a different choice", 
   await expect(guide).toContainText("asks for evidence");
   await page.reload();
   await expect(guide).toContainText("Amber in reality and Green upstairs");
+});
+
+test("predict without a hint and see why an independent choice can lose the seat", async ({
+  page,
+}) => {
+  await freshRun(page, "/?seed=2&tutorial=1&month=7&" + FAKED);
+  await playUntil(page, "option-word-with-the-analyst", true);
+  await page.getByRole("button", { name: "Who awards the seat?" }).click();
+  await page.getByText("Save prediction and decide for myself").click();
+  await expect(page.getByTestId("tutorial")).toContainText(
+    "based on your prediction",
+  );
+  await page.getByTestId("option-word-with-the-analyst").click();
+  await playUntil(page, "scene-option-sink-the-projects-candidate", true);
+  await page.getByTestId("scene-option-sink-the-projects-candidate").click();
+  await playUntil(page, "decided", true);
+  await expect(page.getByTestId("tutorial")).toContainText(
+    "restart to try another approach",
+  );
+  await expect(page.getByTestId("decided-in-fact")).toContainText(
+    "incident report",
+  );
+  await expect(page.getByTestId("tutorial-debrief")).toHaveCount(0);
 });
