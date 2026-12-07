@@ -282,7 +282,12 @@ export function App() {
         </div>
         {tutorial && (
           <p>
-            <strong>Road to Team lead · Month {view.month}. </strong>
+            <strong>
+              {panelText.tutorialHeading.replace(
+                "{month}",
+                String(view.month),
+              )}{" "}
+            </strong>
             {tutorialTip(view, showingResult, ride !== null)}
           </p>
         )}
@@ -293,7 +298,7 @@ export function App() {
             else setLeavingFor("tutorial");
           }}
         >
-          {tutorial ? "Finish tutorial and keep playing" : "Play tutorial"}
+          {tutorial ? panelText.tutorialFinish : panelText.tutorialPlay}
         </button>
         {tutorial && (
           <button
@@ -302,7 +307,7 @@ export function App() {
               setLeavingFor("tutorial");
             }}
           >
-            Restart tutorial
+            {panelText.tutorialRestart}
           </button>
         )}
       </aside>
@@ -606,19 +611,14 @@ export function App() {
           testId="confirm-leave"
           title={
             leavingFor === "tutorial"
-              ? "Start the tutorial?"
+              ? panelText.tutorialTitle
               : panelText.leaveTitle
           }
           onClose={() => {
             setLeavingFor(null);
           }}
         >
-          {leavingFor === "tutorial" && (
-            <p>
-              This replaces your saved run with seed 2. Follow the tips to reach
-              Floor 2 in month 8. Other choices can change the outcome.
-            </p>
-          )}
+          {leavingFor === "tutorial" && <p>{panelText.tutorialConfirm}</p>}
           <p>{panelText.leaveBody.replace("{month}", monthText(view))}</p>
           <div className="panel-actions">
             <button
@@ -633,7 +633,7 @@ export function App() {
               }}
             >
               {leavingFor === "tutorial"
-                ? "Start tutorial"
+                ? panelText.tutorialStart
                 : panelText.leaveConfirm}
             </button>
             <button
