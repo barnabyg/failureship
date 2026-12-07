@@ -2,6 +2,8 @@
 
 The [README](README.md) covers playing and steering the game, and the code map. The data format is in [docs/content-format.md](docs/content-format.md).
 
+When adding a panel label to `content/ui.json`, also add its key to `panelSchema` in `src/content/index.ts`. Startup validation requires every listed label to have text.
+
 ### Verifying
 
 - `npm run verify` runs every check: formatting, lint, types, engine tests, balance tests, browser tests, dependency audit and build. The browser tests need Chromium once: `npx playwright install chromium`.
@@ -22,7 +24,7 @@ The [README](README.md) covers playing and steering the game, and the code map. 
 A new mechanic is rarely a data-only change. It usually touches:
 
 1. `content/*.json`, for its data and words, with its labels in `content/ui.json`.
-2. `src/content/index.ts`, which imports a new data file and passes it to `parseContent`, and lists the panels' new `ui.json` keys in `panelSchema`.
+2. `src/content/index.ts`, which imports a new data file and passes it to `parseContent`. For panel labels, see [Working here](#working-here).
 3. The schema in `src/engine/`, with its checks across files beside it: `truth-schema.ts` and `truth-checks.ts`, `boss-schema.ts` and `boss-checks.ts`, or `consequence-schema.ts` and `consequence-checks.ts`, whichever the README's code map gives that kind of check. A mechanic with checks of its own, such as `floor-checks.ts`, `word-checks.ts` or `review-checks.ts`, has its own file, called from `content-checks.ts`. A step's own schema goes in `step-schema.ts`, a choice's effects in `outcome-schema.ts` and parts they all share in `basic-schema.ts`, with any checks in `content-checks.ts`. `contentSchema` in `content.ts` puts them together.
 4. `src/engine/state.ts` for what it keeps in a run, and `dealtState` in `run.ts` for where that starts.
 5. A mechanic's own module in `src/engine/` for the rules, added to the README's code map. A consequence takes effect through `applyOutcome` in `outcome.ts`, and `month.ts` holds the month's order. Reads that several mechanics share go in `reads.ts`. Anything offered or said in a Scene goes through `scenes.ts`.
