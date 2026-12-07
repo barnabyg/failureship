@@ -121,14 +121,18 @@ test("lose the seat to a Rival, who becomes your boss", async ({ page }) => {
 test("follow the tutorial to Team lead and keep playing", async ({ page }) => {
   test.setTimeout(240000);
   await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 1280, height: 720 });
   await freshRun(page, "/?seed=14");
   await page.getByText("Play tutorial", { exact: true }).click();
+  await expect(page.getByTestId("confirm-leave")).toContainText(
+    "Find out who actually chooses",
+  );
   await page.getByText("Start tutorial", { exact: true }).click();
   await expect(page).toHaveURL(/tutorial=1/);
   await page.reload();
   const guide = page.getByTestId("tutorial");
   await expect(guide).toContainText("Declining leaves room");
-  await page.getByText("Explore this strategy").click();
+  await page.getByRole("button", { name: "Explore this strategy" }).click();
   await expect(page.getByText(/To become Team lead/)).toBeVisible();
   await page.keyboard.press("Escape");
   await playUntil(page, "panel-story", true);
@@ -150,16 +154,32 @@ test("follow the tutorial to Team lead and keep playing", async ({ page }) => {
   await page.getByTestId("mark-associate").selectOption({ label: "Believer" });
   await page.getByTestId("close-notebook").click();
   await playUntil(page, "scene-option-learn-from-boss", true);
-  await expect(guide).toContainText("Test praise");
+  await expect(guide).not.toContainText("Say how much you learn");
+  await page.getByTestId("tutorial-hint").click();
+  await expect(guide).toContainText("Say how much you learn");
+  await page.getByTestId("scene-option-learn-from-boss").click();
+  await page.getByRole("button", { name: "Explore this strategy" }).click();
+  await expect(page.getByTestId("tutorial-strategy")).toContainText(
+    "Try showing accurate figures",
+  );
+  await page.keyboard.press("Escape");
   await playUntil(page, "scene-option-promise-stationery", true);
-  await expect(guide).toContainText("giving your word");
+  await expect(guide).toContainText("personal commitment");
   await page.getByTestId("scene-option-promise-stationery").click();
+  await expect(guide).toContainText("Promise never comes due");
   await expect(guide).toContainText("Your word given");
   await page.getByTestId("open-word").click();
   await expect(page.getByTestId("word")).toContainText("did not believe you");
   await page.getByTestId("close-word").click();
   await playUntil(page, "scene-option-screenshot-on-the-note", true);
+  await expect(guide).not.toContainText("a seat can open");
+  await guide
+    .getByRole("combobox")
+    .selectOption({ label: "A claim will need defending later" });
+  await page.getByTestId("tutorial-hint").click();
   await expect(guide).toContainText("a seat can open");
+  await page.getByTestId("scene-option-screenshot-on-the-note").click();
+  await expect(guide).toContainText("challenge can arrive");
   await playUntil(page, "option-word-with-the-analyst", true);
   await expect(guide).not.toContainText("Have a word with the Senior Analyst");
   await guide.getByRole("button", { name: "Who awards the seat?" }).click();
@@ -180,6 +200,8 @@ test("follow the tutorial to Team lead and keep playing", async ({ page }) => {
   await expect(review).toBeVisible();
   await expect(review.locator("h2")).toBeInViewport();
   await page.reload();
+  await expect(review).toContainText("Your prediction differed");
+  await review.getByText("Review Gauge changes and promises").click();
   for (const text of [
     "Office Co-ordinator",
     "moving up to lead Special Projects",
@@ -239,4 +261,71 @@ test("predict without a hint and see why an independent choice can lose the seat
     "incident report",
   );
   await expect(page.getByTestId("tutorial-debrief")).toHaveCount(0);
+});
+
+test("skipping both launch opportunities never invents an appointment", async ({
+  page,
+}) => {
+  test.setTimeout(180000);
+  await freshRun(page, "/?seed=2&tutorial=1&month=5&choose=take-the-blame");
+  const guide = page.getByTestId("tutorial");
+  await playUntil(page, "scene-option-a-real-idea");
+  await page.getByTestId("scene-option-a-real-idea").click();
+  await expect(guide).toContainText("did not claim");
+  await expect(guide).toContainText("half-year review");
+  await page.goto("/?seed=2&tutorial=1");
+  await expect(guide).toContainText("did not claim");
+  await playUntil(page, "scene-option-screenshot-for-the-review");
+  await expect(guide).toContainText("another chance");
+  await playUntil(page, "scene-option-hire-the-best");
+  await expect(guide).toContainText("No seat is currently open");
+  await page.getByTestId("scene-option-hire-the-best").click();
+  await expect(guide).not.toContainText("appointment");
+  await playUntil(page, "panel-story");
+  await expect(guide).not.toContainText("who gets the seat");
+  await page.getByTestId("continue").click();
+  await page.getByRole("button", { name: "Explore this strategy" }).click();
+  const strategy = page.getByTestId("tutorial-strategy");
+  await expect(strategy).toContainText("Watch for a new Plan");
+  await expect(strategy).not.toContainText("Read the appointment");
+});
+
+test("the half-year review can open a later vacancy and reward a correct prediction", async ({
+  page,
+}) => {
+  test.setTimeout(240000);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await freshRun(
+    page,
+    "/?seed=2&tutorial=1&month=6&choose=take-the-blame,a-real-idea",
+  );
+  await playUntil(page, "scene-option-screenshot-for-the-review");
+  await page.getByTestId("tutorial-hint").click();
+  await expect(page.getByTestId("suggestion")).toContainText("month later");
+  await page.getByTestId("scene-option-screenshot-for-the-review").click();
+  await playUntil(page, "option-word-with-the-analyst");
+  await page.getByRole("button", { name: "Explore this strategy" }).click();
+  await expect(page.getByTestId("tutorial-strategy")).toContainText(
+    "through month 8",
+  );
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Who awards the seat?" }).click();
+  await page
+    .getByTestId("prediction")
+    .getByRole("combobox")
+    .selectOption("Senior Analyst");
+  await page.getByText("Save prediction and decide for myself").click();
+  await page.getByTestId("option-word-with-the-analyst").click();
+  await playUntil(page, "option-word-with-the-analyst");
+  await expect(page.getByTestId("tutorial")).toContainText(
+    "strengthen support",
+  );
+  await page.getByTestId("option-word-with-the-analyst").click();
+  await playUntil(page, "decided");
+  await page.getByTestId("continue").click();
+  await page.getByTestId("lift-step-out").click();
+  const review = page.getByTestId("tutorial-debrief");
+  await expect(review).toContainText("identified the decision maker correctly");
+  await expect(review).toContainText("half-year review");
+  await expect(review).not.toContainText("prediction differed");
 });

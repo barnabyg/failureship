@@ -345,32 +345,45 @@ body {
 .next:has(.tutorial) {
   max-height: calc(100% - 110px);
   overflow-y: auto;
+  line-height: 1.3;
 }
-.tutorial {
-  margin: 6px 0;
-  padding-top: 6px;
-  border-top: 1px solid var(--rule);
+/* The ordinary hint remains available inside Explore this strategy. */
+.next:has(.tutorial) .next-line {
+  display: none;
 }
 .tutorial strong {
   color: var(--accent);
 }
-/* Leave the lowest room labels clickable while the floor is open. */
-.game:has(.stage[data-floor="open"]) .next:has(.tutorial) {
-  max-height: 27%;
-  line-height: 1.25;
-}
-.next:has(.tutorial) > button {
-  font-size: 0.875rem;
-  padding: 4px 8px;
-  margin-right: 4px;
-}
-.next:has(.tutorial) .next-line h2 {
-  display: none;
-}
 .tutorial h2 {
   white-space: normal;
 }
-
+.lesson-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+.lesson-actions button {
+  font-size: 0.875rem;
+  padding: 4px 9px;
+}
+.lesson-actions button.primary,
+.tutorial .forecast {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+.tutorial .forecast {
+  display: grid;
+  gap: 6px;
+  margin: 8px 0;
+  padding: 10px;
+  border-radius: 4px;
+}
+.forecast select {
+  width: 100%;
+  font: inherit;
+  padding: 4px;
+}
 .panel {
   position: absolute;
   top: 92px;
@@ -1216,10 +1229,7 @@ body {
   font-weight: 600;
   color: var(--accent);
 }
-.tutorial button {
-  display: block;
-  margin: 4px 0;
-}
+
 .tutorial-guess {
   max-width: 100%;
 }

@@ -1113,10 +1113,11 @@ story, and they count as hidden, so no option can depend on them.
 
 ## `ui.json`
 
-The tutorial uses the same deal and rules as ordinary play. Its `tutorialMonth1` to
-`tutorialMonth7` labels give the aims, `tutorialPlan1` to `tutorialPlan7` explain the strategy,
-and `tutorialReview1` to `tutorialReview7` prompt reflection at month end. Keep the placeholders
-when editing the text. The prediction and promotion review use the player’s own clues and choices.
+The tutorial uses the same deal and rules as ordinary play. The monthly aims, optional hints and
+review prompts adapt to the current Plan, vacancy and recorded choices. Keep the placeholders
+when editing the text. The player view supplies the open seat deadline and identifies the
+decider only at the announcement. The tutorial stores predictions and observations separately
+from the run. Older saves may lack these details.
 If you change the choices, check the advice in `src/ui/tutorial.ts` and `src/ui/TutorialPanels.tsx`, then
 play the guided route in `tests/e2e/promotion.spec.ts`.
 

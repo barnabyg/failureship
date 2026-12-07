@@ -220,6 +220,24 @@ export async function playUntil(
         .first(),
     ).toBeVisible();
     if ((await wanted.isVisible()) && (await wanted.isEnabled())) return;
+    if (followTutorial) {
+      const fits = () =>
+        page
+          .locator(".next")
+          .evaluate((el) => el.scrollHeight <= el.clientHeight);
+      expect(
+        await fits(),
+        "Tutorial controls should fit without scrolling",
+      ).toBe(true);
+      const hint = page.getByRole("button", {
+        name: "Show a hint",
+        exact: true,
+      });
+      if (await hint.isVisible()) {
+        await hint.click();
+        expect(await fits(), "Revealed advice should fit").toBe(true);
+      }
+    }
     if (await stepOut.isVisible()) {
       await stepOut.click();
     } else if (await escape.isVisible()) {
@@ -227,7 +245,7 @@ export async function playUntil(
     } else if (await notification.isVisible()) {
       if (followTutorial) {
         const guide = page.getByTestId("tutorial");
-        const advice = await guide.locator(":scope > p").innerText();
+        const advice = await guide.locator(":scope > p").last().innerText();
         if (await page.getByTestId("option-report").isVisible())
           expect(advice).not.toContain("Senior Analyst");
         const labels = notification.locator(
