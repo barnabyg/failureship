@@ -115,9 +115,11 @@ function playEveryScript() {
 describe("the player views of whole scripted runs", () => {
   let runs: ReturnType<typeof playEveryScript> = [];
 
+  // Preparing all 20 runs shares the CPU with the engine suite. Allow
+  // headroom for contention (the file took 15 s on Windows in #166).
   beforeAll(() => {
     runs = playEveryScript();
-  });
+  }, 60_000);
 
   it("match the recorded baseline at every step", async () => {
     const lines = runs.flatMap(({ name, views }) => {
