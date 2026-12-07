@@ -570,7 +570,11 @@ function toResultView(
   switch (result.kind) {
     case "happened": {
       const { action, ...told } = result;
-      return { ...told, spent: spentOn(content, action) };
+      return {
+        ...told,
+        actionId: action ?? null,
+        spent: spentOn(content, action),
+      };
     }
     case "claim": {
       const claim = state.claims[result.index];
@@ -592,6 +596,8 @@ function toResultView(
       const { then } = result;
       return {
         kind: "answer",
+        notificationId: result.notificationId,
+        optionId: result.optionId,
         ...toMail(state, content, result.notificationId),
         answer: option.label,
         then: then.kind === "dialog" ? toDialogView(content, then) : then,

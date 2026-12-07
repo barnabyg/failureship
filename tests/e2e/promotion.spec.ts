@@ -126,11 +126,50 @@ test("follow the tutorial to Team lead and keep playing", async ({ page }) => {
   await page.getByText("Start tutorial", { exact: true }).click();
   await expect(page).toHaveURL(/tutorial=1/);
   await page.reload();
+  const guide = page.getByTestId("tutorial");
+  await expect(guide).toContainText("Declining leaves room");
+  await page.getByText("Explore this strategy").click();
+  await expect(page.getByText(/To become Team lead/)).toBeVisible();
+  await page.keyboard.press("Escape");
+  await playUntil(page, "panel-story", true);
+  await expect(guide).toContainText("Who got credit?");
+  await playUntil(page, "scene-option-take-the-blame", true);
+  await expect(guide).toContainText("hurts Official standing");
+  await page.getByTestId("scene-option-take-the-blame").click();
+  await expect(guide).toContainText("remember");
+  await page.reload();
+  await expect(guide).toContainText("remember");
+  await playUntil(page, "scene-option-screenshot-on-the-note", true);
+  await expect(guide).toContainText("a seat can open");
   await playUntil(page, "decided", true);
   await page.getByTestId("continue").click();
   await page.getByTestId("lift-step-out").click();
   await expect(page.locator(".next")).toContainText("You made Team lead");
+  await playUntil(page, "scene-option-ask-what-it-excels-at", true);
+  await expect(page.getByTestId("tutorial")).toContainText(
+    "new boss handles scrutiny",
+  );
   await page.getByText("Finish tutorial and keep playing").click();
   await expect(page).not.toHaveURL(/tutorial=1/);
   await expect(page.getByText("Play tutorial", { exact: true })).toBeVisible();
+});
+
+test("the first lesson leaves the floor usable and follows a different choice", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await freshRun(page, "/?seed=2&tutorial=1");
+  const guide = page.getByTestId("tutorial");
+  await page.getByTestId("hotspot-ask-around").click({ trial: true });
+  await page.getByTestId("inbox-item").filter({ hasText: "Feathers" }).click();
+  await expect(guide).toContainText("Say that you have too much on");
+  await page.getByTestId("option-pub").click();
+  await expect(guide).toContainText("2/3");
+  await expect(guide).toContainText("giving up desk work");
+  await page.getByTestId("continue").click();
+  await page.getByTestId("option-lie").click();
+  await expect(guide).toContainText("Amber in reality and Green upstairs");
+  await expect(guide).toContainText("asks for evidence");
+  await page.reload();
+  await expect(guide).toContainText("Amber in reality and Green upstairs");
 });

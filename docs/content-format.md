@@ -1113,8 +1113,14 @@ story, and they count as hidden, so no option can depend on them.
 
 ## `ui.json`
 
-Headings, buttons and the "What you can do now" hints. `goal` is the goal of the run, shown in full above
-the hints in month 1, so a newcomer has it at once, and after that in the hints' tooltip. Keep it
+The tutorial uses the same deal and rules as ordinary play. Its `tutorialMonth1` to
+`tutorialMonth7` labels give the aims, `tutorialPlan1` to `tutorialPlan7` explain the strategy,
+and `tutorialReview1` to `tutorialReview7` prompt reflection at month end. Keep the placeholders
+when editing the text. If you change the choices, check the advice in `src/ui/tutorial.ts` and
+play the guided route in `tests/e2e/promotion.spec.ts`.
+
+Headings, buttons and the "What you can do now" hints also live here. `goal` is the goal of the run, shown in full above
+the hints in month 1 outside the tutorial, so a newcomer has it at once, and after that in the hints' tooltip. Keep it
 to a line or two. `gaugeTitles` gives each Gauge in [`gauges.json`](#gaugesjson), by its `id`, the
 tooltip saying what it is; a Gauge without one is refused. `hints.win` is
 the hint beside the stand-in for [winning](#winning).
