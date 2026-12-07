@@ -66,6 +66,9 @@ test("a big mistake on Floor 2 demotes you, and the lift takes you down", async 
   await expect(page.getByTestId("lift-ride-floors")).toContainText(
     /Floor 1\.$/,
   );
+  await expect(page.getByTestId("lift-display")).toContainText(
+    "1 · Junior employee",
+  );
   await page.getByTestId("lift-step-out").click();
 
   await expect(page.getByTestId("job-title")).toHaveText("Junior employee");

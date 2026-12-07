@@ -9,6 +9,7 @@ const FAKED =
   "choose=take-the-blame,screenshot-on-the-note,word-with-the-analyst";
 
 test("win the seat, and ride the lift to Floor 2", async ({ page }) => {
+  await page.clock.install({ time: new Date("2026-01-01T00:00:00Z") });
   await freshRun(page, `/?seed=2&month=7&${FAKED}`);
   await expect(page.getByTestId("room-sign-lift")).toContainText(
     "By promotion only",
@@ -28,13 +29,38 @@ test("win the seat, and ride the lift to Floor 2", async ({ page }) => {
     "The seat was in the gift of",
   );
   await expect(page.getByTestId("room-sign-lift")).toBeVisible();
+  await page.clock.pauseAt(new Date("2026-01-01T01:00:00Z"));
   await page.getByTestId("continue").click();
 
   await expect(page.getByTestId("lift-ride-floors")).toContainText("Floor 1");
   await expect(page.getByTestId("lift-ride-floors")).toContainText("Floor 2");
+  const lift = page.getByTestId("lift-ride");
+  await expect(lift).toHaveJSProperty("open", true);
+  await page.clock.fastForward(50);
+  const frame = () =>
+    lift
+      .locator("canvas")
+      .evaluate((canvas: HTMLCanvasElement) => canvas.toDataURL());
+  const departure = await frame();
+  await page.clock.fastForward(1300);
+  const middle = await frame();
+  expect(middle === departure).toBe(false);
+  await expect(page.getByTestId("lift-step-out")).toBeDisabled();
+  await page.keyboard.press("Escape");
+  await expect(lift).toBeVisible();
+  await page.clock.fastForward(2000);
+  expect((await frame()) === middle).toBe(false);
+  await expect(page.getByTestId("lift-display")).toContainText("2 · Team lead");
+  await expect(page.getByTestId("lift-step-out")).toBeEnabled();
+
   // Coming back mid-ride carries on with it. Without the later-month start,
   // which only a new run takes.
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/?seed=2");
+  await expect(lift).toBeVisible();
+  await page.clock.fastForward(50);
+  await expect(page.getByTestId("lift-display")).toContainText("2 · Team lead");
+  await page.clock.resume();
   await page.getByTestId("lift-step-out").click();
 
   await expect(page.getByTestId("job-title")).toHaveText("Team lead");
