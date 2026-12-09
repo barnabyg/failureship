@@ -781,8 +781,20 @@ body {
   display: grid;
   grid-template-columns: 180px 1fr;
   gap: 12px;
-  padding: 6px 0;
+  padding: 4px 0;
   border-top: 1px solid var(--rule);
+}
+
+/* Give portraits their own width when the hint still fits beside the Scene.
+ * Keep the original text widths so longer job titles wrap as before. */
+@media (min-width: 1340px) {
+  .panel-wide:has(.scene) {
+    width: 934px;
+  }
+
+  .scene-person {
+    grid-template-columns: 224px 1fr;
+  }
 }
 
 .scene-boss .scene-person-who strong {
