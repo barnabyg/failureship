@@ -464,6 +464,7 @@ export interface PlayerView {
   totalMonths: number;
   actions: { total: number; spent: number; remaining: number; label: string };
   buzzwords: Buzzword[];
+  managers: { boss: string; head: string | undefined };
   orgChart: ChartEntry[];
   hotspots: Hotspot[];
   /** What waits in the inbox, which stays on the floor while the month is open. */

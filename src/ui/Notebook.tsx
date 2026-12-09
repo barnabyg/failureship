@@ -1,3 +1,4 @@
+import { Portrait } from "./Portrait";
 import { useState } from "react";
 import { kindLabels, panelText } from "../content";
 import { KINDS, type Kind, type PlayerView } from "../engine";
@@ -70,6 +71,7 @@ export function Notebook({ notebook, fresh, locked, onMark }: Props) {
                   setAbout(person.id);
                 }}
               >
+                <Portrait name={person.name} />
                 {aboutLabel(person.title, countFor(person.id))}
               </button>
               <span className="results-title">{person.name}</span>

@@ -1,3 +1,4 @@
+import { Portrait } from "./Portrait";
 import type { ChartEntry } from "../engine";
 
 function Branch({
@@ -13,6 +14,7 @@ function Branch({
     <ul className="chart">
       {here.map((person) => (
         <li key={person.name}>
+          <Portrait name={person.name} />
           <strong>{person.title}</strong>
           <span className="chart-title">{person.name}</span>
           <Branch entries={entries} above={person.name} />

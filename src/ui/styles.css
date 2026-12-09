@@ -1233,3 +1233,42 @@ body {
 .tutorial-guess {
   max-width: 100%;
 }
+.portrait {
+  width: 36px;
+  height: 40px;
+  vertical-align: middle;
+  margin-right: 8px;
+  background: #dedbc9;
+  border-radius: 5px;
+  flex: none;
+}
+.scene-person-who .portrait {
+  float: left;
+}
+.inbox-item .portrait,
+.mail-row .portrait {
+  width: 24px;
+  height: 27px;
+}
+.hotspot:has(.staff-card) {
+  z-index: 4;
+}
+.staff-card {
+  position: absolute;
+  bottom: calc(100% + 5px);
+  background: var(--paper);
+  border: 1px solid var(--accent);
+  border-radius: 5px;
+  padding: 6px;
+  pointer-events: none;
+  text-align: left;
+  box-shadow: 0 3px 10px #0004;
+}
+.staff-card > span {
+  display: flex;
+  align-items: center;
+  padding: 2px;
+}
+.staff-card small {
+  display: block;
+}

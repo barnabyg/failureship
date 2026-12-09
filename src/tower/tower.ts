@@ -1,3 +1,5 @@
+import { figure, type Occupant } from "./people";
+import { atDesk, moved } from "./fittings";
 import {
   BoxGeometry,
   Color,
@@ -50,6 +52,7 @@ export class Tower {
   private readonly renderer: WebGLRenderer | null;
   private clickable = new Set<string>();
   private done = new Set<string>();
+  private people: PartMesh[] = [];
   private hovered: string | null = null;
 
   constructor(
@@ -57,6 +60,7 @@ export class Tower {
     rooms: readonly RoomModel[],
     floor: number,
     private readonly onRoomClick: (roomId: string) => void,
+    private readonly onHover?: (id: string | null) => void,
   ) {
     this.scene = new Landing(floor);
     for (const room of rooms) this.addRoom(room);
@@ -134,6 +138,58 @@ export class Tower {
     };
   }
 
+  setPeople(
+    rooms: readonly RoomModel[],
+    seats: ReadonlyMap<string, Occupant[]>,
+  ) {
+    for (const mesh of this.people) {
+      this.scene.remove(mesh);
+      mesh.material.dispose();
+    }
+    this.people = [];
+    for (const room of rooms) {
+      const people = seats.get(room.id) ?? [];
+      const meeting = room.fittings === "meeting-room",
+        standing = room.fittings === "kitchen";
+      const height = people.length
+        ? Math.max(room.height, meeting ? 2.12 : 1.84)
+        : room.height;
+      const target = this.clickBoxes.get(room.id);
+      if (target) {
+        target.scale.y = height / room.height;
+        target.position.y = height / 2;
+      }
+      this.tops.set(
+        room.id,
+        new Vector3(
+          room.x + (room.fittings === "desk" && room.z > 0 ? 1.05 : 0),
+          height,
+          room.z,
+        ),
+      );
+      people.slice(0, 6).forEach((person, i) => {
+        const back = meeting && i >= 3;
+        const x = meeting ? ((i % 3) - 1) * 0.8 : standing ? 0.68 : 0;
+        const z = meeting
+          ? back
+            ? 0.92
+            : -0.72
+          : standing
+            ? 0.12
+            : room.depth / 2 - 0.3;
+        const model = figure(person.id, standing, back);
+        const parts =
+          room.fittings === "desk"
+            ? atDesk(model, room.depth, room.z > 0)
+            : moved(model, x, z);
+        this.people.push(
+          ...this.scene.addParts(parts, room.x, room.z, meeting ? -0.04 : 0),
+        );
+      });
+    }
+    this.scene.refreshShadows();
+    this.render();
+  }
   /** Sets which rooms respond to the mouse, and how the rest are shown. */
   setRooms(clickable: ReadonlySet<string>, done: ReadonlySet<string>): void {
     this.clickable = new Set(clickable);
@@ -247,6 +303,7 @@ export class Tower {
   private updateHover(id: string | null): void {
     const previous = this.hovered;
     this.hovered = id !== null && this.clickable.has(id) ? id : null;
+    if (previous !== this.hovered) this.onHover?.(this.hovered);
     if (previous !== null) this.paintRoom(previous);
     if (this.hovered !== null) this.paintRoom(this.hovered);
     if (this.renderer) {

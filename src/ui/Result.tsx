@@ -1,3 +1,4 @@
+import { Portrait, BossPortrait } from "./Portrait";
 import { panelText } from "../content";
 import type { PlayerView, ResultView } from "../engine";
 import { Reaction } from "./Panel";
@@ -63,7 +64,16 @@ function ToldBack({ then }: { then: Told }) {
         <p className="told-title">{then.title}</p>
         {then.lines.map((line) => (
           <p key={line.text}>
-            {line.speaker !== undefined && <strong>{line.speaker}: </strong>}
+            {line.speaker !== undefined && (
+              <strong>
+                {line.speaker === "Your boss" ? (
+                  <BossPortrait />
+                ) : (
+                  <Portrait name={line.speaker} />
+                )}
+                {line.speaker}:{" "}
+              </strong>
+            )}
             {line.text}
           </p>
         ))}
@@ -99,7 +109,10 @@ export function AnsweredMail({ result }: { result: Answer }) {
   return (
     <div className="answered" data-testid="answered">
       <p className="answered-subject">
-        <span className="answered-from">{result.from}</span>
+        <span className="answered-from">
+          <Portrait name={result.from} />
+          {result.from}
+        </span>
         <strong>{result.subject}</strong>
       </p>
       <p className="answered-answer" data-testid="answer-chosen">

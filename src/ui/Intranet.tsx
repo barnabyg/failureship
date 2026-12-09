@@ -1,3 +1,4 @@
+import { Portrait } from "./Portrait";
 import type { ReactNode } from "react";
 import { panelText } from "../content";
 
@@ -49,7 +50,10 @@ function MailRow({ text }: { text: string }) {
       {match ? (
         <>
           <span className="mail-label">{match[1]}</span>
-          <span>{match[2]}</span>
+          <span>
+            <Portrait name={text} />
+            {match[2]}
+          </span>
         </>
       ) : (
         <span>{text}</span>

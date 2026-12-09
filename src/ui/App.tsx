@@ -41,6 +41,7 @@ import {
   writeResultOpen,
   writeSavedRun,
 } from "./saved-run";
+import { BossId } from "./Portrait";
 import { TowerStage } from "./TowerStage";
 
 function refusedMessage(typed: string): string {
@@ -252,6 +253,7 @@ export function App() {
   return (
     <main className="game">
       <TowerStage
+        view={view}
         floor={floorNumber(ride?.from ?? view.job.id)}
         rooms={floorOf(gameContent, ride?.from ?? view.job.id).rooms}
         hotspots={view.hotspots}
@@ -370,28 +372,30 @@ export function App() {
           </button>
         )}
       </aside>
-      <StepTag.Provider value={showingResult ? null : stepTag(view)}>
-        <StepPanel
-          view={view}
-          onChoose={choose}
-          onRestart={restart}
-          onNewRun={() => {
-            restart(randomSeed());
-          }}
-          inboxOpen={inbox.open}
-          opened={inbox.opened}
-          onOpen={(key) => {
-            setInbox({ month: view.month, open: true, opened: key });
-          }}
-          onHideInbox={() => {
-            setInbox(freshInbox(view.month));
-          }}
-          resultOpen={showingResult}
-          onResultRead={() => {
-            setResultOpen(false);
-          }}
-        />
-      </StepTag.Provider>
+      <BossId value={view.managers.boss}>
+        <StepTag.Provider value={showingResult ? null : stepTag(view)}>
+          <StepPanel
+            view={view}
+            onChoose={choose}
+            onRestart={restart}
+            onNewRun={() => {
+              restart(randomSeed());
+            }}
+            inboxOpen={inbox.open}
+            opened={inbox.opened}
+            onOpen={(key) => {
+              setInbox({ month: view.month, open: true, opened: key });
+            }}
+            onHideInbox={() => {
+              setInbox(freshInbox(view.month));
+            }}
+            resultOpen={showingResult}
+            onResultRead={() => {
+              setResultOpen(false);
+            }}
+          />
+        </StepTag.Provider>
+      </BossId>
       <div className="too-narrow" role="alert" data-testid="too-narrow">
         <h2>{panelText.tooNarrowHeading}</h2>
         <p>{panelText.tooNarrowText}</p>
