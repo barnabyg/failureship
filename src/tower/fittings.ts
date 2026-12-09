@@ -20,6 +20,7 @@ export interface Part {
   glow?: string;
   /** Set for glass. */
   opacity?: number;
+  yaw?: number;
 }
 
 type Look = Pick<Part, "glow" | "opacity">;
@@ -92,6 +93,7 @@ export function deskParts(
   depth: number,
   colour: string,
   screenOn: boolean,
+  chair = officeChair(0, depth / 2 - 0.3),
 ): Part[] {
   const topDepth = Math.min(0.8, depth * 0.6);
   const topZ = -depth / 2 + topDepth / 2;
@@ -111,7 +113,7 @@ export function deskParts(
     box([0.68, 0.38, 0.01], [0, 0.94, screenZ + 0.025], face.colour, face.look),
     box([0.48, 0.02, 0.15], [0, 0.75, topZ + 0.16], PLASTIC),
     box([0.06, 0.03, 0.09], [0.34, 0.75, topZ + 0.16], PLASTIC),
-    ...officeChair(0, depth / 2 - 0.3),
+    ...chair,
   ];
 }
 
@@ -141,12 +143,40 @@ export function pottedPlant(
   ];
 }
 
-/** Everything in its place: a plant, a photo and one neat stack of paper. */
+/** Turn the chair and its occupant together, towards the aisle. */
+export function atDesk(parts: Part[], depth: number, front: boolean): Part[] {
+  const yaw = front ? -0.68 : 0.62;
+  const c = Math.cos(yaw),
+    s = Math.sin(yaw);
+  return parts.map((p) => {
+    const [x, y, z] = p.at;
+    return {
+      ...p,
+      yaw,
+      at: [
+        x * c + z * s + (front ? 0.32 : -0.57),
+        y,
+        z * c - x * s + depth / 2 - 0.26,
+      ],
+    };
+  });
+}
+
 function tidyDesk(room: RoomLike): Part[] {
+  const chair = officeChair(0, 0).map((p): Part => ({
+    ...p,
+    at: [p.at[0], p.at[1], -p.at[2]],
+  }));
   const top = 0.75;
   const z = -room.depth / 2 + 0.3;
   return [
-    ...deskParts(room.width, room.depth, room.colour, true),
+    ...deskParts(
+      room.width,
+      room.depth,
+      room.colour,
+      true,
+      atDesk(chair, room.depth, (room.z ?? 0) > 0),
+    ),
     ...pottedPlant(-room.width / 2 + 0.28, top, z, 1),
     box([0.16, 0.2, 0.02], [-0.62, top, z], "#b89a5e"),
     paperPile(room.width / 2 - 0.34, top, z + 0.2, 0.03),
@@ -394,6 +424,7 @@ function lift(room: RoomLike): Part[] {
 
 /** The size and colour that a room's fittings are built to. */
 type RoomLike = {
+  z?: number;
   width: number;
   depth: number;
   height: number;

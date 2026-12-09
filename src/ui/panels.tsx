@@ -1,3 +1,4 @@
+import { Portrait } from "./Portrait";
 import { useContext, useState } from "react";
 import { panelText } from "../content";
 import type {
@@ -36,7 +37,12 @@ function Landed({ landed }: { landed: LandedView }) {
   return (
     <section className="landed" data-testid="landed" data-kind={landed.kind}>
       <p className="landed-kind">{landedLabels[landed.kind]}</p>
-      {landed.kind !== "notice" && <p className="eyebrow">{landed.from}</p>}
+      {landed.kind !== "notice" && (
+        <p className="eyebrow">
+          <Portrait name={landed.from} />
+          {landed.from}
+        </p>
+      )}
       <h3 className="landed-title" data-testid="landed-title">
         {landed.title}
       </h3>
@@ -275,6 +281,7 @@ function InboxList({
                   onOpen(key);
                 }}
               >
+                {item.kind === "notification" && <Portrait name={item.from} />}
                 {item.kind === "notice" && (
                   <span className="inbox-to-read">
                     {panelText.inboxToRead}:{" "}

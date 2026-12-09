@@ -1,3 +1,4 @@
+import { Portrait } from "./Portrait";
 import { useState } from "react";
 import { panelText } from "../content";
 import type { Choice, StepView } from "../engine";
@@ -31,7 +32,10 @@ export function FindOutPanel({
                 }}
               >
                 <span>{person.title}</span>
-                <span className="option-cost">{person.name}</span>
+                <span className="option-cost">
+                  <Portrait name={person.name} />
+                  {person.name}
+                </span>
               </button>
             ))}
           </div>
@@ -60,7 +64,10 @@ export function FindOutPanel({
                   }}
                 >
                   <span>{person.title}</span>
-                  <span className="option-cost">{person.name}</span>
+                  <span className="option-cost">
+                    <Portrait name={person.name} />
+                    {person.name}
+                  </span>
                 </button>
               ))}
           </div>

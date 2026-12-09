@@ -1,9 +1,14 @@
+import { Portrait } from "./Portrait";
+import { seating } from "./seating";
+import type { PlayerView } from "../engine";
+import { useMemo } from "react";
 import { useEffect, useRef, useState } from "react";
 import { panelText } from "../content";
 import type { Choice, Hotspot, Room } from "../engine";
 import { Tower, type ScreenPoint } from "../tower/tower";
 
 interface Props {
+  view: PlayerView;
   floor: number;
   rooms: readonly Room[];
   hotspots: readonly Hotspot[];
@@ -20,6 +25,7 @@ const takable = (legal: readonly Choice[], actionId: string) =>
 
 /** The tower with its hotspots: a model behind, and labelled buttons in front. */
 export function TowerStage({
+  view,
   floor,
   rooms,
   hotspots,
@@ -28,6 +34,8 @@ export function TowerStage({
   unlabelled = false,
   waiting = false,
 }: Props) {
+  const seats = useMemo(() => seating(rooms, view), [rooms, view]);
+  const [hover, setHover] = useState<string | null>(null);
   const stage = useRef<HTMLDivElement>(null);
   const tower = useRef<Tower | null>(null);
   const roomClick = useRef<(roomId: string) => void>(() => undefined);
@@ -46,9 +54,15 @@ export function TowerStage({
   useEffect(() => {
     const element = stage.current;
     if (!element) return;
-    const built = new Tower(element, rooms, floor, (id) => {
-      roomClick.current(id);
-    });
+    const built = new Tower(
+      element,
+      rooms,
+      floor,
+      (id) => {
+        roomClick.current(id);
+      },
+      setHover,
+    );
     tower.current = built;
     const observer = new ResizeObserver(() => {
       built.resize();
@@ -62,6 +76,17 @@ export function TowerStage({
     };
   }, [rooms, floor]);
 
+  useEffect(() => {
+    const built = tower.current;
+    if (!built) return;
+    built.setPeople(rooms, seats);
+    const frame = requestAnimationFrame(() => {
+      setPoints(built.projectRooms());
+    });
+    return () => {
+      cancelAnimationFrame(frame);
+    };
+  }, [rooms, seats, floor]);
   // Stepping out replaces the tower even when the choices have not changed.
   // Apply the current targets to the new model as well.
   useEffect(() => {
@@ -112,11 +137,38 @@ export function TowerStage({
             style={{ left: point.x, top: point.y }}
             disabled={!enabled}
             title={hotspot.description}
+            onPointerEnter={() => {
+              setHover(hotspot.place);
+            }}
+            onPointerLeave={() => {
+              setHover(null);
+            }}
+            onFocus={() => {
+              setHover(hotspot.place);
+            }}
+            onBlur={() => {
+              setHover(null);
+            }}
             onClick={() => {
               onChoose({ type: "action", actionId: hotspot.id });
             }}
           >
             <span className="hotspot-label">{hotspot.label}</span>
+            {hover === hotspot.place &&
+              !waiting &&
+              seats.has(hotspot.place) && (
+                <span aria-hidden="true" className="staff-card">
+                  {seats.get(hotspot.place)?.map((p) => (
+                    <span key={p.id}>
+                      <Portrait name={p.name} />
+                      <span>
+                        {p.name}
+                        <small>{p.title}</small>
+                      </span>
+                    </span>
+                  ))}
+                </span>
+              )}
             {/* What a place costs means nothing while the floor cannot be used. */}
             {!waiting && (
               <span className="hotspot-detail">

@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { answerAnyNotification, happened } from "./play";
+import { answerAnyNotification, happened, openInboxIfAny } from "./play";
 
 test("the lift shows the route up, and cannot be taken yet", async ({
   page,
@@ -90,4 +90,33 @@ test("a place lights up under the mouse, and dims once it is done", async ({
   await page.getByTestId("scene-option-say-nothing").click();
   await expect(page.getByTestId("hotspot-meeting")).toBeDisabled();
   await expect.poll(looksAtRest).toBe(false);
+});
+
+test("the same colleagues appear on the floor, chart and in the meeting", async ({
+  page,
+}) => {
+  await page.goto("/?seed=1");
+  await answerAnyNotification(page);
+  const meeting = page.getByTestId("hotspot-meeting");
+  const desk = page.getByTestId("hotspot-one-to-one");
+  await desk.focus();
+  await expect(desk.locator(".staff-card")).toContainText("Priya Venn");
+  await expect(desk.locator('[data-character="analyst"]')).toBeVisible();
+  await page.getByTestId("open-org-chart").click();
+  await expect(
+    page.getByTestId("org-chart").locator('[data-character="analyst"]'),
+  ).toBeVisible();
+  await page.getByTestId("close-org-chart").click();
+  await meeting.click();
+  await expect(
+    page.getByTestId("panel-scene").locator('[data-character="analyst"]'),
+  ).toBeVisible();
+});
+test("the boss has a portrait when speaking at the pub", async ({ page }) => {
+  await page.goto("/?seed=1");
+  await openInboxIfAny(page);
+  await page.getByTestId("option-pub").click();
+  await expect(
+    page.getByTestId("answer-result").locator('strong [data-character="boss"]'),
+  ).toHaveCount(2);
 });

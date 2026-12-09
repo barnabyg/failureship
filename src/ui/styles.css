@@ -781,8 +781,20 @@ body {
   display: grid;
   grid-template-columns: 180px 1fr;
   gap: 12px;
-  padding: 6px 0;
+  padding: 4px 0;
   border-top: 1px solid var(--rule);
+}
+
+/* Give portraits their own width when the hint still fits beside the Scene.
+ * Keep the original text widths so longer job titles wrap as before. */
+@media (min-width: 1340px) {
+  .panel-wide:has(.scene) {
+    width: 934px;
+  }
+
+  .scene-person {
+    grid-template-columns: 224px 1fr;
+  }
 }
 
 .scene-boss .scene-person-who strong {
@@ -1232,4 +1244,43 @@ body {
 
 .tutorial-guess {
   max-width: 100%;
+}
+.portrait {
+  width: 36px;
+  height: 40px;
+  vertical-align: middle;
+  margin-right: 8px;
+  background: #dedbc9;
+  border-radius: 5px;
+  flex: none;
+}
+.scene-person-who .portrait {
+  float: left;
+}
+.inbox-item .portrait,
+.mail-row .portrait {
+  width: 24px;
+  height: 27px;
+}
+.hotspot:has(.staff-card) {
+  z-index: 4;
+}
+.staff-card {
+  position: absolute;
+  bottom: calc(100% + 5px);
+  background: var(--paper);
+  border: 1px solid var(--accent);
+  border-radius: 5px;
+  padding: 6px;
+  pointer-events: none;
+  text-align: left;
+  box-shadow: 0 3px 10px #0004;
+}
+.staff-card > span {
+  display: flex;
+  align-items: center;
+  padding: 2px;
+}
+.staff-card small {
+  display: block;
 }

@@ -1,3 +1,4 @@
+import { Portrait } from "./Portrait";
 import { panelText } from "../content";
 import type { Choice, ScenePerson, SceneSign, StepView } from "../engine";
 import { Panel, Stakes } from "./Panel";
@@ -32,6 +33,7 @@ function PersonRow({ person }: { person: ScenePerson }) {
       data-testid="person"
     >
       <div className="scene-person-who">
+        <Portrait name={person.name} />
         <strong>{person.title}</strong>
         <span className="scene-person-name">{person.name}</span>
       </div>

@@ -101,6 +101,9 @@ export class Landing extends Scene {
     return this.addParts(parts, room.x, room.z);
   }
 
+  refreshShadows() {
+    this.sun.shadow.needsUpdate = true;
+  }
   override dispose() {
     super.dispose();
     this.sun.shadow.dispose();
@@ -136,6 +139,7 @@ export class Landing extends Scene {
         materials.set(look, material);
       }
       const mesh = new Mesh(this.geometries[part.shape], material);
+      mesh.rotation.y = part.yaw ?? 0;
       mesh.scale.set(...part.size);
       mesh.position.set(part.at[0] + x, part.at[1] + y, part.at[2] + z);
       const solid = part.opacity === undefined && part.glow === undefined;

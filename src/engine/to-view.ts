@@ -685,6 +685,7 @@ export function toView(state: State, world: World): PlayerView {
       label: actionsLabel,
     },
     buzzwords: buzzwordsOf(content, state.buzzwords),
+    managers: bossesOf(state, content),
     orgChart: toOrgChart(state, content),
     hotspots: actionsThisMonth(state, content).map((a) =>
       toHotspot(state, content, a),

@@ -1,3 +1,4 @@
+import { BossPortrait, Portrait } from "./Portrait";
 import {
   createContext,
   useContext,
@@ -100,7 +101,12 @@ export function Panel({
       ) : (
         <>
           {look && <Masthead issue={look.issue} />}
-          {eyebrow !== undefined && <p className="eyebrow">{eyebrow}</p>}
+          {eyebrow !== undefined && (
+            <p className="eyebrow">
+              <Portrait name={eyebrow} />
+              {eyebrow}
+            </p>
+          )}
           {h2}
         </>
       )}
@@ -139,6 +145,7 @@ export function Reaction({ text }: { text: string | undefined }) {
   if (text === undefined) return null;
   return (
     <p className="signs" data-testid="boss-reaction">
+      <BossPortrait />
       {text}
     </p>
   );

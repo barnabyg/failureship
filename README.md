@@ -10,6 +10,8 @@ Floor 3, with kinds of boss, the Monthly Status Report, Demands, Budgets, every 
 Threads, hidden risks, news that travels, Company Events, your word and Deals, Believers who change,
 Gauges, reviews, Rivals, Grand Plans and more than one route up. You can be fired, or win, sort of.
 
+Hover over an occupied place or focus its button to see who is there. The same faces appear in Scenes, named mail, the Org Chart and the Notebook. Seating follows the current reporting lines. It gives no clues about hidden influence.
+
 ## Phase 6 tower studies
 
 Compare three possible looks across all three floors. From the repository root in PowerShell,
@@ -224,7 +226,8 @@ How to run the checks and tests is in [AGENTS.md](AGENTS.md#verifying).
   and `scene-checks.ts` for floors, reviews, Rivals, Grand Plans, seats and each Scene's word
   budget.
 - `src/tower/` draws the floor the view names, and holds no rules. Each landing has its
-  own light, scenery and painted surfaces. The lift uses those same landings.
+  own light, scenery and painted surfaces. `people.ts` supplies the figures and portrait shapes.
+  `src/ui/seating.ts` places the current cast. The lift uses those same landings.
 - `src/ui/` holds the React panels over the tower: `App.tsx` wires them to the run, and rides the
   lift when the floor changes, and `TowerStage.tsx` the tower's hotspots. `panels.tsx` picks each
   step's panel, the larger being `ScenePanel.tsx`, `FindOutPanel.tsx` and `ResultsPanel.tsx`.
